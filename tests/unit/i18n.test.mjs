@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCALE,
   getLocale,
   normalizeLocale,
+  resolveLocale,
   localizedRecord,
   setLocale,
   subscribeLocale,
@@ -33,6 +34,13 @@ describe('i18n core', () => {
   it('falls back to the key for untranslated strings', () => {
     setLocale('en')
     expect(t('这个键根本不存在')).toBe('这个键根本不存在')
+  })
+
+  it('falls back to English for other DSH locales', () => {
+    expect(resolveLocale('zh-CN')).toBe('zh')
+    expect(resolveLocale('ja')).toBe('en')
+    expect(resolveLocale('fr-FR')).toBe('en')
+    expect(translate('新增数据源', undefined, 'fr')).toBe('Add data source')
   })
 
   it('normalizes malformed values to Chinese', () => {

@@ -4,8 +4,9 @@
  * - Chinese source strings are translation keys. Chinese is the built-in
  *   default, so the entire existing UI (and its tests) is unchanged until a
  *   language is explicitly selected.
- * - No navigator sniffing: an English browser must never silently flip a
- *   long-standing Chinese interface.
+ * - No navigator sniffing: DSH owns browser detection and the durable
+ *   locale.preference; this core only follows the active locale it is given.
+ * - Lookup follows DSH's rule: active locale, then English, then the key.
  * - Languages are registered in src/shared/locales/index.ts. Adding another
  *   language means adding one dictionary plus one registry entry; no UI code
  *   needs to know how many languages exist.
@@ -16,6 +17,9 @@ import { builtinLocales } from './locales/index.js'
 export type Locale = string
 
 export const DEFAULT_LOCALE: Locale = 'zh'
+
+/** DSH fallback locale when a registered dictionary misses a key. */
+export const FALLBACK_LOCALE: Locale = 'en'
 
 export type TranslationParams = Readonly<Record<string, string | number>>
 
@@ -49,6 +53,17 @@ export const isSupportedLocale = isLocale
 
 export function normalizeLocale(value: unknown): Locale {
   return isLocale(value) ? value : DEFAULT_LOCALE
+}
+
+/** Map an external DSH locale id onto a dictionary this plugin can render. */
+export function resolveLocale(value: unknown): Locale {
+  if (typeof value !== 'string') return DEFAULT_LOCALE
+  const lowered = value.toLowerCase()
+  for (const locale of definitions.keys()) {
+    if (locale.toLowerCase() === lowered) return locale
+  }
+  if (lowered === 'zh' || lowered.startsWith('zh-')) return DEFAULT_LOCALE
+  return isLocale(FALLBACK_LOCALE) ? FALLBACK_LOCALE : DEFAULT_LOCALE
 }
 
 /** Ordered list for language pickers; Chinese is always first. */
@@ -97,7 +112,9 @@ export function interpolate(text: string, params?: TranslationParams): string {
 /** Translate a Chinese source string into the active locale. */
 export function translate(key: string, params?: TranslationParams, locale: Locale = currentLocale): string {
   if (locale === DEFAULT_LOCALE) return interpolate(key, params)
-  const found = definitions.get(locale)?.dictionary[key]
+  const own = definitions.get(locale)?.dictionary
+  const fallback = definitions.get(FALLBACK_LOCALE)?.dictionary
+  const found = own?.[key] ?? fallback?.[key]
   return interpolate(found ?? key, params)
 }
 
@@ -121,7 +138,8 @@ const messagePatternCache = new Map<Locale, MessagePattern[]>()
 function messagePatterns(locale: Locale): MessagePattern[] {
   const cached = messagePatternCache.get(locale)
   if (cached !== undefined) return cached
-  const dictionary = definitions.get(locale)?.dictionary ?? {}
+  const own = definitions.get(locale)?.dictionary ?? {}
+  const dictionary = locale === FALLBACK_LOCALE ? own : { ...(definitions.get(FALLBACK_LOCALE)?.dictionary ?? {}), ...own }
   const compiled = Object.keys(dictionary)
     .filter((key) => /\{p\d+\}/.test(key))
     .sort((a, b) => b.length - a.length)

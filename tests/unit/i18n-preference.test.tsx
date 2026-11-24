@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 
-import { changeLocale, useLocale } from '../../src/client/i18n'
+import { bindDshLocale, changeLocale, useLocale } from '../../src/client/i18n'
 import { DEFAULT_LOCALE, setLocale } from '../../src/shared/i18n'
 
 function LocaleLabel(): JSX.Element {
@@ -17,6 +17,41 @@ afterEach(() => {
 })
 
 describe('locale preference', () => {
+  it('follows DSH locale service instead of local preference', async () => {
+    let active = 'zh'
+    const listeners = new Set<() => void>()
+    const calls: string[] = []
+    const service = {
+      getLocale: () => ({ active }),
+      subscribe: (fn: () => void) => {
+        listeners.add(fn)
+        return () => { listeners.delete(fn) }
+      },
+      setLocale: (id: string) => {
+        calls.push(id)
+        active = id
+        for (const fn of listeners) fn()
+      },
+    }
+    const dispose = bindDshLocale(service)
+    try {
+      render(createElement(LocaleLabel))
+      expect(screen.getByText('zh')).toBeTruthy()
+      expect(window.localStorage.getItem('dsh-ide-database:locale')).toBeNull()
+
+      active = 'ja'
+      for (const fn of listeners) fn()
+      await waitFor(() => expect(screen.getByText('en')).toBeTruthy())
+      expect(window.localStorage.getItem('dsh-ide-database:locale')).toBeNull()
+
+      changeLocale('zh')
+      expect(calls).toEqual(['zh'])
+      await waitFor(() => expect(screen.getByText('zh')).toBeTruthy())
+    } finally {
+      dispose()
+    }
+  })
+
   it('persists the chosen locale and updates hook consumers', async () => {
     changeLocale(DEFAULT_LOCALE)
     render(createElement(LocaleLabel))

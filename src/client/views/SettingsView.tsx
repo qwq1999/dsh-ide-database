@@ -12,8 +12,7 @@ import {
   type ShortcutScope,
 } from '../../shared/keymap'
 import { formatBytes } from '../format'
-import { changeLocale, useLocale, t } from '../i18n'
-import { getSupportedLocales } from '../../shared/i18n'
+import { t } from '../i18n'
 import { IS_MAC } from '../keymap'
 import { ArrowDownIcon, ArrowUpIcon, DatabaseIcon, DownloadIcon, EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../icons'
 import { CONSOLE_ACTION_LABEL, consoleActionIcon } from '../consoleactions'
@@ -169,7 +168,6 @@ function JavaBadge({ env }: { env: EnvStatus }): ReactElement {
 
 export function SettingsView(props: SettingsViewProps): ReactElement {
   const [draft, setDraft] = useState<DbSettings>(props.settings)
-  const locale = useLocale()
   // Background refresh rebuilds the settings snapshot with the same content but
   // a fresh identity every 1.5s. Only re-seed the draft when the content actually
   // changes, otherwise every poll silently wipes the user's unsaved edits.
@@ -242,19 +240,6 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
 
   return (
     <div className="dshdb-scroll dshdb-scroll-thin" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <Panel
-        title={t("界面语言")}
-        collapsible
-        actions={
-          <Select
-            options={getSupportedLocales().map((item) => ({ value: item.locale, label: item.label }))}
-            value={locale}
-            onValueChange={(value) => changeLocale(value)}
-          />
-        }
-      >
-        <div className="dshdb-hint">{t("切换后立即生效，并记住选择")}</div>
-      </Panel>
       <Panel
         title={t("运行环境")}
         collapsible

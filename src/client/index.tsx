@@ -1,5 +1,5 @@
 import { Fragment, type ReactElement } from 'react'
-import { t, useLocale } from './i18n'
+import { bindDshLocale, t, useLocale, type DshLocaleService } from './i18n'
 import { App, type AppProps } from './App'
 import { ConsoleTab, ConsoleTabTitle, type ConsoleTabProps } from './ConsoleTab'
 import { TableTab, TableTabTitle, type TableTabProps } from './TableTab'
@@ -58,6 +58,8 @@ interface ClientContext {
     register(definition: SlotDefinition, component: (props: Record<string, unknown>) => ReactElement): Disposer
     inject(name: string, callback: () => void): Disposer
   }
+  /** DSH 0.2+ locale service; absent on older hosts, where standalone defaults apply. */
+  locale?: DshLocaleService
   effect(callback: () => void | (() => void), label?: string): Disposer
   inject(names: string[], callback: (host: ClientContext) => void | (() => void), label?: string): Disposer
 }
@@ -106,6 +108,12 @@ export const name = PLUGIN_ID
 export const inject: string[] = ['slots']
 
 export function apply(ctx: ClientContext): void {
+  // DSH owns language selection and persistence. Follow its active locale;
+  // inject lazily so hosts without the locale service still activate.
+  ctx.effect(() => {
+    return ctx.inject(['locale'], (host) => bindDshLocale(host.locale!), 'dsh-ide-database: locale')
+  }, 'dsh-ide-database: locale binding')
+
   ctx.effect(() => {
     return injectStyles()
   }, 'dsh-ide-database: styles')
