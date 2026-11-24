@@ -40,4 +40,4 @@ export function changeLocale(locale: Locale): void {
   }
 }
 
-export { t, localizedRecord } from '../shared/i18n'
+export { t, translateMessage, localizedRecord } from '../shared/i18n'

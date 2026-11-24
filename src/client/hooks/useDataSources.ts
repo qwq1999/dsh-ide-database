@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { t, translateMessage } from '../i18n'
 /**
  * Connection and structure state for the database panel.
  *
@@ -66,7 +66,8 @@ function setupErrorOf(error: unknown): SetupError | null {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
+  return translateMessage(message)
 }
 
 export interface DataSources {

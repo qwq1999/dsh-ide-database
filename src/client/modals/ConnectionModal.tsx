@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { t, translateMessage } from '../i18n'
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { PRESET_LABEL, PRESET_ORDER, PRESETS, presetOf } from '../../shared/presets'
 import type {
@@ -45,7 +45,8 @@ function parseParamsText(text: string): Record<string, string> {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
+  return translateMessage(message)
 }
 
 export function ConnectionModal(props: ConnectionModalProps): ReactElement | null {

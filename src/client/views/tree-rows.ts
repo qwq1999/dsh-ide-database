@@ -77,6 +77,7 @@ export type TreePickerMode = 'schemas' | 'redis-dbs'
 export interface TreeRowPicker {
   title: string
   allLabel: string
+  noun: string
   items: Array<{ id: string; label: string }>
   visible: string[] | null
   mode: TreePickerMode
@@ -338,6 +339,7 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
     ? {
         title: t("选择要展示的数据库"),
         allLabel: t("所有数据库"),
+        noun: t("数据库"),
         items: dbItems,
         visible: redisDbs.map(String),
         mode: 'redis-dbs',
@@ -345,6 +347,7 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
     : {
         title: t("选择要展示的架构"),
         allLabel: t("所有架构"),
+        noun: t("架构"),
         items: allSchemas.map((schema) => ({ id: schema.name, label: schema.name })),
         visible: shownSchemas,
         mode: 'schemas',

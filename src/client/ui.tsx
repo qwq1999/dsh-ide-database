@@ -565,7 +565,7 @@ export function Modal({
     // The page behind the overlay must not scroll while the dialog is up.
     lockPageScroll()
     const start = box?.querySelector<HTMLElement>(
-      'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([aria-label="关闭"])',
+      `input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([aria-label="${t("关闭")}"])`,
     )
     if (start) start.focus()
     else box?.focus()

@@ -8,7 +8,7 @@ import {
   type ReactElement,
 } from 'react'
 import { ROUTE_PREFIX } from '../shared/presets'
-import { useLocale, t } from './i18n'
+import { useLocale, t, translateMessage } from './i18n'
 import type { ClientConnection, ClientTrashedConnection, DbSettings, DriverStatus } from '../shared/types'
 import { api } from './api'
 import { downloadText } from './export'
@@ -54,7 +54,8 @@ export interface AppProps {
 const noopTabInfo = (): undefined => undefined
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
+  return translateMessage(message)
 }
 
 function ToolButton({
@@ -707,7 +708,7 @@ export function App(props: AppProps): ReactElement {
                     }
                   >
                     <strong>{notice.title}</strong>
-                    {notice.body === '' ? null : `　${notice.body}`}
+                    {notice.body === '' ? null : ` ${notice.body}`}
                   </Banner>
                 ))}
               </div>
@@ -969,7 +970,7 @@ export function App(props: AppProps): ReactElement {
         ) : (
           <>
             {ddlModal.warnings.length > 0 ? (
-              <Banner tone="warn">{ddlModal.warnings.join('；')}</Banner>
+              <Banner tone="warn">{ddlModal.warnings.join(t("；"))}</Banner>
             ) : null}
             <pre className="dshdb-ddl">{ddlModal.text}</pre>
           </>

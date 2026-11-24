@@ -1,4 +1,4 @@
-import { t } from './i18n.js'
+import { t, translateMessage } from './i18n.js'
 /**
  * Read-only dialog for one cell: the whole value in a monospace block, with a
  * copy button. The grid keeps cells to a single line, so long JSON and text
@@ -52,7 +52,7 @@ export function CellValueModal({ view, onClose }: CellValueModalProps): ReactEle
       (error: unknown) => {
         if (!live) return
         setLoading(false)
-        setFailure(error instanceof Error ? error.message : String(error))
+        setFailure(translateMessage(error instanceof Error ? error.message : String(error)))
       },
     )
     return () => {

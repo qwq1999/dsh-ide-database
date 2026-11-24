@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { t, translateMessage } from '../i18n'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { SQL_DIALECT_LABEL } from '../../shared/presets'
 import { sqlDialectOf } from '../../shared/dialect'
@@ -39,7 +39,8 @@ function parseJars(text: string): JarRef[] {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
+  return translateMessage(message)
 }
 
 export function DriverModal(props: DriverModalProps): ReactElement | null {

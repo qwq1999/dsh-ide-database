@@ -13,6 +13,7 @@ export const enViews: Record<string, string> = {
   '所有数据库': 'All Databases',
   '选择要展示的架构': 'Select schemas to show',
   '所有架构': 'All Schemas',
+  '架构': 'Schemas',
   '正在连接…': 'Connecting…',
   '正在加载 schema…': 'Loading schema…',
   '全部 Schema 已隐藏，使用行尾按钮选择显示的架构': 'All schemas are hidden; use the button at the end of the row to choose which to show',

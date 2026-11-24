@@ -1,4 +1,4 @@
-import { t } from './i18n'
+import { t, translateMessage } from './i18n'
 /**
  * Query console in its own right Sidebar tab, opened from the toolbar button.
  *
@@ -145,8 +145,8 @@ const EMPTY_COLUMNS: ColumnInfo[] = []
 const EMPTY_ROWS: Row[] = []
 
 function failureText(error: unknown): Failure {
-  if (error instanceof ApiError) return { message: error.message, ...(error.detail ? { detail: error.detail } : {}) }
-  return { message: error instanceof Error ? error.message : String(error) }
+  if (error instanceof ApiError) return { message: translateMessage(error.message), ...(error.detail ? { detail: translateMessage(error.detail) } : {}) }
+  return { message: translateMessage(error instanceof Error ? error.message : String(error)) }
 }
 
 /** Batches pulled for a full export, and the ceiling that protects memory. */
@@ -964,7 +964,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       setPage(0)
       setBase('')
       if (next.plan === undefined) {
-        setFailure({ message: next.warnings.join('；') || t("没有返回执行计划"), detail: next.statements.join('\n') })
+        setFailure({ message: next.warnings.join(t("；")) || t("没有返回执行计划"), detail: next.statements.join('\n') })
       }
     } catch (error) {
       if (token !== planToken.current) return
@@ -2034,7 +2034,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               void loadSchemaList(selectedId)
             }}
             options={[
-              { value: defaultSchema, label: t("默认{p1}", { p1: defaultSchema === '' ? '' : `（${defaultSchema}）` }) },
+              { value: defaultSchema, label: defaultSchema === '' ? t("默认") : t("默认（{p1}）", { p1: defaultSchema }) },
               ...(schema !== '' && schema !== defaultSchema && !schemas.some((item) => item.name === schema)
                 ? // A schema carried over from the tree shows before the list arrives,
                   // and keeps the picker honest if the server no longer reports it.

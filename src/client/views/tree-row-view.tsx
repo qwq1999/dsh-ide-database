@@ -172,6 +172,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
             <RowPicker
               title={row.picker.title}
               allLabel={row.picker.allLabel}
+              noun={row.picker.noun}
               items={row.picker.items}
               visible={row.picker.visible}
               onToggle={(id) => pickerToggle(row, actions, id)}

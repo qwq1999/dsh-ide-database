@@ -12,6 +12,7 @@ import { usePopoverDismiss } from '../popover'
 export function RowPicker({
   title,
   allLabel,
+  noun,
   items,
   visible,
   onToggle,
@@ -19,6 +20,7 @@ export function RowPicker({
 }: {
   title: string
   allLabel: string
+  noun?: string
   items: { id: string; label: string }[]
   visible: string[] | null
   onToggle: (id: string) => void
@@ -41,7 +43,7 @@ export function RowPicker({
   }, [])
   usePopoverDismiss(open, close, anchor)
   const allVisible = visible === null || (items.length > 0 && items.every((item) => visible.includes(item.id)))
-  const noun = allLabel.replace(/^所有/, '')
+  const nounLabel = noun ?? allLabel.replace(/^所有/, '')
   const needle = query.trim().toLowerCase()
   const shown =
     needle === ''
@@ -88,8 +90,8 @@ export function RowPicker({
               className="dshdb-input dshdb-picker-search"
               type="search"
               value={query}
-              placeholder={t("查找{label}…", { label: noun })}
-              aria-label={t("查找{label}", { label: noun })}
+              placeholder={t("查找{label}…", { label: nounLabel })}
+              aria-label={t("查找{label}", { label: nounLabel })}
               autoFocus
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -100,7 +102,7 @@ export function RowPicker({
           ) : null}
           <div className="dshdb-picker-scroll">
             {shown.length === 0 ? (
-              <div className="dshdb-picker-empty">{t("没有匹配的")}{noun}</div>
+              <div className="dshdb-picker-empty">{t("没有匹配的")}{nounLabel}</div>
             ) : (
               shown.map((item) => (
                 <label key={item.id} className="dshdb-picker-item">

@@ -1,4 +1,4 @@
-import { t } from './i18n'
+import { t, translateMessage } from './i18n'
 /**
  * One table's data in its own right Sidebar tab, IDEA style: a WHERE box, an
  * ORDER BY box, a result grid, and a pager under it.
@@ -86,8 +86,8 @@ function readMigratedHidden(primary: string, legacy: string): string[] | null {
 
 
 function failureText(error: unknown): Failure {
-  if (error instanceof ApiError) return { message: error.message, ...(error.detail ? { detail: error.detail } : {}) }
-  return { message: error instanceof Error ? error.message : String(error) }
+  if (error instanceof ApiError) return { message: translateMessage(error.message), ...(error.detail ? { detail: translateMessage(error.detail) } : {}) }
+  return { message: translateMessage(error instanceof Error ? error.message : String(error)) }
 }
 
 /** What a failed reload or query copies out, matching what the banner shows. */

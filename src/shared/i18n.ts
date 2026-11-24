@@ -106,6 +106,62 @@ export function t(key: string, params?: TranslationParams): string {
   return translate(key, params)
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+interface MessagePattern {
+  key: string
+  pattern: RegExp
+  params: string[]
+}
+
+const messagePatternCache = new Map<Locale, MessagePattern[]>()
+
+function messagePatterns(locale: Locale): MessagePattern[] {
+  const cached = messagePatternCache.get(locale)
+  if (cached !== undefined) return cached
+  const dictionary = definitions.get(locale)?.dictionary ?? {}
+  const compiled = Object.keys(dictionary)
+    .filter((key) => /\{p\d+\}/.test(key))
+    .sort((a, b) => b.length - a.length)
+    .map((key) => {
+      const params: string[] = []
+      let source = '^'
+      let last = 0
+      const placeholder = /\{p(\d+)\}/g
+      let match: RegExpExecArray | null
+      while ((match = placeholder.exec(key)) !== null) {
+        source += escapeRegExp(key.slice(last, match.index))
+        params.push('p' + match[1])
+        source += '(.+?)'
+        last = match.index + match[0].length
+      }
+      source += escapeRegExp(key.slice(last)) + '$'
+      return { key, pattern: new RegExp(source), params }
+    })
+  messagePatternCache.set(locale, compiled)
+  return compiled
+}
+
+/** Translate a message that may be a host-side template with substituted values. */
+export function translateMessage(message: string, locale: Locale = currentLocale): string {
+  const direct = translate(message, undefined, locale)
+  if (direct !== message) return direct
+  if (!/[\u3400-\u9fff]/.test(message)) return message
+  for (const { key, pattern, params } of messagePatterns(locale)) {
+    const match = pattern.exec(message)
+    if (match === null) continue
+    const values: Record<string, string> = {}
+    params.forEach((name, index) => {
+      values[name] = match[index + 1]
+    })
+    const result = translate(key, values, locale)
+    if (result !== key) return result
+  }
+  return message
+}
+
 /** Build a map whose values are translated on access, not at import time. */
 export function localizedRecord<K extends string>(source: Record<K, string>): Record<K, string> {
   const result = {} as Record<K, string>

@@ -9,6 +9,7 @@ import {
   subscribeLocale,
   t,
   translate,
+  translateMessage,
 } from '../../lib/shared/i18n.js'
 
 afterEach(() => {
@@ -47,7 +48,7 @@ describe('i18n core', () => {
     const keys = Object.keys(en)
     expect(keys.length).toBeGreaterThan(700)
     for (const [key, value] of Object.entries(en)) {
-      expect(key === 'English' || /[\u3400-\u9fff]/.test(key) || key.includes('{p')).toBe(true)
+      expect(key === 'English' || key === '；' || /[\u3400-\u9fff]/.test(key) || key.includes('{p')).toBe(true)
       expect(value.length).toBeGreaterThan(0)
       expect(value).not.toMatch(/[\u3400-\u9fff]/)
     }
@@ -81,5 +82,19 @@ describe('i18n core', () => {
     expect(t('查询控制台（{selectedSchema}）', { selectedSchema: 'demo' })).toBe('SQL Console (demo)')
     expect(t('回收站（{n}）', { n: '2' })).toBe('Trash (2)')
     expect(t('关联 {table}.{column}', { table: 'users', column: 'id' })).toBe('Related to users.id')
+  })
+
+  it('translates host error messages surfaced through client toasts', () => {
+    setLocale('en')
+    expect(t('连接尚未打开')).toBe('Connection is not open')
+    expect(t('请先连接数据库。')).toBe('Please connect to the database first.')
+    expect(t('加载对象失败：{error}', { error: t('连接尚未打开') })).toBe(
+      'Failed to load objects: Connection is not open',
+    )
+    expect(translateMessage('连接不存在：abc123')).toBe('Connection not found: abc123')
+    expect(translateMessage('zip 条目过大：assets/main.zip')).toBe('zip entry too large: assets/main.zip')
+    expect(translateMessage('Java 数据库桥已退出（code=1, signal=null）')).toBe(
+      'Java database bridge exited (code=1, signal=null)',
+    )
   })
 })

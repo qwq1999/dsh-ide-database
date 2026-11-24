@@ -51,7 +51,7 @@ export function DdlModal({ title, text, warnings = [], onClose }: DdlModalProps)
     >
       {warnings.length > 0 ? (
         <p className="dshdb-muted" style={{ margin: '0 0 8px' }}>
-          {warnings.join('；')}
+          {warnings.join(t("；"))}
         </p>
       ) : null}
       <pre className="dshdb-cellvalue" aria-label={t("建表语句")}>
