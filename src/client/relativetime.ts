@@ -11,10 +11,10 @@ export function agoText(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds))
   if (whole < 60) return t("刚刚")
   const minutes = Math.floor(whole / 60)
-  if (minutes < 60) return `${minutes} 分钟前`
+  if (minutes < 60) return t("{minutes} 分钟前", { minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours} 小时前`
-  return `${Math.floor(hours / 24)} 天前`
+  if (hours < 24) return t("{hours} 小时前", { hours })
+  return t("{days} 天前", { days: Math.floor(hours / 24) })
 }
 
 /** Cached-structure age shown under a data source; '' when the stamp is unusable. */

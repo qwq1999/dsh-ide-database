@@ -467,7 +467,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           run: () => void copyText(selectColumnsSql(connection?.dialect ?? 'mysql', params.schema, params.table, displayColumns)).then(noteCopied(t("查询语句"))),
         },
         {
-          label: `隐藏列「${column.name}」`,
+          label: t("隐藏列「{name}」", { name: column.name }),
           disabled: shownColumns.length <= 1,
           run: () => setHiddenColumns((current) => toggleHidden(current, column.name)),
         },

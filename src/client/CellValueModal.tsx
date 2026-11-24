@@ -75,7 +75,7 @@ export function CellValueModal({ view, onClose }: CellValueModalProps): ReactEle
     truncated === null || full !== null
       ? null
       : failure !== null
-        ? `完整值读取失败：${failure}`
+        ? t("完整值读取失败：{error}", { error: failure })
         : missing
           ? t("完整值已失效（数据库桥重启或缓存淘汰），重新执行查询后可以再次打开。")
           : // Not started yet (effect has not run) or in progress: never flash

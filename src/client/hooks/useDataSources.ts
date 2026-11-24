@@ -656,7 +656,7 @@ export function useDataSources(notify: Notify): DataSources {
           })
         }
       } catch (error) {
-        notify(`加载 schema 失败：${errorText(error)}`, 'error')
+        notify(t("加载 schema 失败：{error}", { error: errorText(error) }), 'error')
       } finally {
         setLoadingSchemas((previous) => ({ ...previous, [connectionId]: false }))
       }
@@ -709,7 +709,7 @@ export function useDataSources(notify: Notify): DataSources {
           [connectionId]: { ...(previous[connectionId] ?? {}), [db]: result.cursor },
         }))
       } catch (error) {
-        notify(`扫描 Redis 键失败：${errorText(error)}`, 'error')
+        notify(t("扫描 Redis 键失败：{error}", { error: errorText(error) }), 'error')
       } finally {
         setLoadingRedisKeys((previous) => ({
           ...previous,
@@ -755,7 +755,7 @@ export function useDataSources(notify: Notify): DataSources {
         // A superseded connect must not surface a stale failure toast/error.
         if (request !== (connectingRequest.current.get(connectionId) ?? 0)) return false
         setSetupError(setupErrorOf(error))
-        notify(`连接失败：${errorText(error)}`, 'error')
+        notify(t("连接失败：{error}", { error: errorText(error) }), 'error')
         return false
       } finally {
         // Only the latest connect for this id, AND only if the spinner still
@@ -799,7 +799,7 @@ export function useDataSources(notify: Notify): DataSources {
         // The scanned keys stay as an offline cache; only live state is dropped.
         notify(t("已断开"), 'info')
       } catch (error) {
-        notify(`断开失败：${errorText(error)}`, 'error')
+        notify(t("断开失败：{error}", { error: errorText(error) }), 'error')
       }
     },
     [notify, invalidateDetail],
@@ -824,7 +824,7 @@ export function useDataSources(notify: Notify): DataSources {
         setSnapshot((previous) => (previous ? { ...previous, connections: result.config.connections } : previous))
       })
       .catch((error) => {
-        notify(`排序失败：${errorText(error)}`, 'error')
+        notify(t("排序失败：{error}", { error: errorText(error) }), 'error')
         void refresh()
       })
   }, [notify, refresh])
@@ -850,7 +850,7 @@ export function useDataSources(notify: Notify): DataSources {
           setCachedAt((previous) => ({ ...previous, [connectionId]: stamp }))
         }
       } catch (error) {
-        notify(`加载对象失败：${errorText(error)}`, 'error')
+        notify(t("加载对象失败：{error}", { error: errorText(error) }), 'error')
       } finally {
         setLoadingObjects((previous) => ({ ...previous, [objectsKey]: false }))
       }
@@ -924,8 +924,8 @@ export function useDataSources(notify: Notify): DataSources {
         } catch (error) {
           if (detailRequest.current === request) {
             setDetail({ schema, table: object.name, kind: object.kind, columns: [], indexes: [] })
-            if (!serversRef.current[connectionId]) notify(`数据源未连接，连接后可查看${objectKindLabel(object.kind)}定义`, 'info')
-            else notify(`读取${objectKindLabel(object.kind)}定义失败：${errorText(error)}`, 'error')
+            if (!serversRef.current[connectionId]) notify(t("数据源未连接，连接后可查看{kind}定义", { kind: objectKindLabel(object.kind) }), 'info')
+            else notify(t("读取{kind}定义失败：{error}", { kind: objectKindLabel(object.kind), error: errorText(error) }), 'error')
           }
         } finally {
           if (detailRequest.current === request) setDetailLoading(false)
@@ -948,7 +948,7 @@ export function useDataSources(notify: Notify): DataSources {
         if (detailRequest.current === request) {
           setDetail(null)
           if (!serversRef.current[connectionId]) notify(t("数据源未连接，连接后可查看表结构"), 'info')
-          else notify(`读取表结构失败：${errorText(error)}`, 'error')
+          else notify(t("读取表结构失败：{error}", { error: errorText(error) }), 'error')
         }
       } finally {
         if (detailRequest.current === request) setDetailLoading(false)
@@ -1037,7 +1037,7 @@ export function useDataSources(notify: Notify): DataSources {
       } catch (error) {
         if (detailRequest.current === request) {
           setRedisDetail(null)
-          notify(`读取键值失败：${errorText(error)}`, 'error')
+          notify(t("读取键值失败：{error}", { error: errorText(error) }), 'error')
         }
       } finally {
         if (detailRequest.current === request) setRedisDetailLoading(false)
@@ -1179,7 +1179,7 @@ export function useDataSources(notify: Notify): DataSources {
           const notices = await api.dismissNotice(id)
           setSnapshot((previous) => (previous === null ? previous : { ...previous, notices }))
         } catch (error) {
-          notify(`关闭提示失败：${errorText(error)}`, 'error')
+          notify(t("关闭提示失败：{error}", { error: errorText(error) }), 'error')
         }
       })()
     },

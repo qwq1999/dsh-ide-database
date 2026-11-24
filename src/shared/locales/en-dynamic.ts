@@ -95,5 +95,7 @@ export const enDynamic: Record<string, string> = {
   "值太大，只显示了前": "Value too large; only the first",
   "KB；复制按钮拿到的是完整值。": "KB is shown; the copy button returns the full value.",
   "个键": "keys",
+  "编辑 {name}": "Edit {name}",
+  "删除 {name}": "Delete {name}",
   "例如 C:\\\\\\\\Program Files\\\\\\\\Java\\\\\\\\jdk-21\\\\\\\\bin\\\\\\\\java.exe": "For example C:\\Program Files\\Java\\jdk-21\\bin\\java.exe",
 }

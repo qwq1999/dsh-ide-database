@@ -8,6 +8,7 @@
  * show an error, it just shows fewer (or no) entries.
  */
 import { sqlDialectOf } from '../../shared/dialect'
+import { t } from '../i18n'
 import { analyze } from './context'
 import {
   CHARSET_NAMES,
@@ -289,7 +290,7 @@ async function joinCandidates(
         suggestions.push({
           name: target.name,
           kind: 'table',
-          detail: `关联 ${owner.table}.${column}`,
+          detail: t("关联 {table}.{column}", { table: owner.table, column }),
           insert: `${target.name} ${alias} ON ${alias}.${key} = ${ownerRef}.${column}`,
         })
       }

@@ -59,7 +59,7 @@ function ShortcutRow(props: {
     }
     const taken = conflictingShortcut(def.id, next, overrides)
     if (taken !== null) {
-      setProblem(`与「${shortcutDef(taken).label}」冲突`)
+      setProblem(t("与「{name}」冲突", { name: shortcutDef(taken).label }))
       return
     }
     setProblem('')
@@ -78,7 +78,7 @@ function ShortcutRow(props: {
         readOnly
         data-owns-escape
         style={{ width: 168, textAlign: 'center' }}
-        aria-label={`${def.label} 的快捷键`}
+        aria-label={t("{label} 的快捷键", { label: def.label })}
         title={t("点一下再按新的组合键（Esc 取消，Delete 恢复默认）")}
         value={recording ? t("按下组合键…") : formatBinding(binding, IS_MAC)}
         onFocus={() => {
@@ -504,7 +504,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 size="sm"
                 variant="ghost"
                 icon={<ArrowUpIcon size={12} />}
-                aria-label={`上移 ${TOOLBAR_ACTION_LABEL[id]}`}
+                aria-label={t("上移 {label}", { label: TOOLBAR_ACTION_LABEL[id] })}
                 title={t("上移")}
                 disabled={index === 0}
                 onClick={() => moveToolbarAction(id, -1)}
@@ -513,7 +513,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 size="sm"
                 variant="ghost"
                 icon={<ArrowDownIcon size={12} />}
-                aria-label={`下移 ${TOOLBAR_ACTION_LABEL[id]}`}
+                aria-label={t("下移 {label}", { label: TOOLBAR_ACTION_LABEL[id] })}
                 title={t("下移")}
                 disabled={index === toolbarOrder.length - 1}
                 onClick={() => moveToolbarAction(id, 1)}
@@ -581,7 +581,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 size="sm"
                 variant="ghost"
                 icon={<ArrowUpIcon size={12} />}
-                aria-label={`上移 ${CONSOLE_ACTION_LABEL[id]}`}
+                aria-label={t("上移 {label}", { label: CONSOLE_ACTION_LABEL[id] })}
                 title={t("上移")}
                 disabled={index === 0}
                 onClick={() => moveAction(id, -1)}
@@ -590,7 +590,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 size="sm"
                 variant="ghost"
                 icon={<ArrowDownIcon size={12} />}
-                aria-label={`下移 ${CONSOLE_ACTION_LABEL[id]}`}
+                aria-label={t("下移 {label}", { label: CONSOLE_ACTION_LABEL[id] })}
                 title={t("下移")}
                 disabled={index === actionOrder.length - 1}
                 onClick={() => moveAction(id, 1)}
@@ -694,14 +694,14 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                   size="sm"
                   variant="ghost"
                   icon={<EditIcon size={12} />}
-                  aria-label={`编辑 ${driver.name}`}
+                  aria-label={t("编辑 {name}", { name: driver.name })}
                   onClick={() => props.onEditCustomDriver(driver)}
                 />
                 <Button
                   size="sm"
                   variant="ghost"
                   icon={<TrashIcon size={12} />}
-                  aria-label={`删除 ${driver.name}`}
+                  aria-label={t("删除 {name}", { name: driver.name })}
                   onClick={() => props.onDeleteCustomDriver(driver)}
                 />
               </div>

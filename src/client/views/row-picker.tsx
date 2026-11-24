@@ -88,8 +88,8 @@ export function RowPicker({
               className="dshdb-input dshdb-picker-search"
               type="search"
               value={query}
-              placeholder={`查找${noun}…`}
-              aria-label={`查找${noun}`}
+              placeholder={t("查找{label}…", { label: noun })}
+              aria-label={t("查找{label}", { label: noun })}
               autoFocus
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {

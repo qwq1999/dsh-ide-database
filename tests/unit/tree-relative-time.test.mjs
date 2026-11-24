@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { relativeTime } from '../../src/client/views/DataView.tsx'
 import { historyAgo } from '../../src/client/history.ts'
+import { DEFAULT_LOCALE, setLocale } from '../../src/shared/i18n'
 
 describe('relativeTime', () => {
   beforeEach(() => {
@@ -11,6 +12,7 @@ describe('relativeTime', () => {
   })
 
   afterEach(() => {
+    setLocale(DEFAULT_LOCALE)
     vi.useRealTimers()
   })
 
@@ -39,5 +41,14 @@ describe('relativeTime', () => {
 
   it('shows nothing for an unreadable stamp', () => {
     expect(relativeTime('not a date')).toBe('')
+  })
+
+  it('uses translated relative time when the locale is English', () => {
+    setLocale('en')
+    expect(relativeTime(at(10))).toBe('Just now')
+    expect(relativeTime(at(90))).toBe('1 minutes ago')
+    expect(relativeTime(at(3 * 3600))).toBe('3 hours ago')
+    expect(relativeTime(at(3 * 86400))).toBe('3 days ago')
+    expect(historyAgo(Date.parse('2026-03-01T12:00:00.000Z') - 3 * 86400 * 1000, Date.parse('2026-03-01T12:00:00.000Z'))).toBe('3 days ago')
   })
 })

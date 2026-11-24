@@ -77,7 +77,7 @@ export function columnCandidates(columns: readonly CatalogColumn[]): Completion[
  */
 export function starCandidate(insert?: string, count = 0): Completion {
   if (insert === undefined) return { name: '*', kind: 'column', detail: t("所有列") }
-  return { name: '*', kind: 'column', detail: `展开 ${count} 列`, insert }
+  return { name: '*', kind: 'column', detail: t("展开 {count} 列", { count }), insert }
 }
 
 /** Ready-to-use statement templates, only useful at the start of a statement. */

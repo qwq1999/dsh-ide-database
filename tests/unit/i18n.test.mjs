@@ -71,4 +71,15 @@ describe('i18n core', () => {
     expect(labels.add).toBe('Add data source')
     expect(labels.settings).toBe('Settings')
   })
+
+  it('covers the previously unwrapped action and completion messages', () => {
+    setLocale('en')
+    expect(t('读取 DDL 失败：{error}', { error: 'boom' })).toBe('Failed to read DDL: boom')
+    expect(t('清空回收站中的 {n} 个连接？保存的密码与结构缓存也会删除，且无法恢复。', { n: '3' })).toBe(
+      'Empty 3 connections from Trash? The saved passwords and structure caches will also be deleted and cannot be recovered.',
+    )
+    expect(t('查询控制台（{selectedSchema}）', { selectedSchema: 'demo' })).toBe('SQL Console (demo)')
+    expect(t('回收站（{n}）', { n: '2' })).toBe('Trash (2)')
+    expect(t('关联 {table}.{column}', { table: 'users', column: 'id' })).toBe('Related to users.id')
+  })
 })

@@ -202,8 +202,8 @@ export function SearchSelect({
             className="dshdb-input dshdb-search-input"
             type="search"
             value={query}
-            placeholder={`查找${label}…`}
-            aria-label={`查找${label}`}
+            placeholder={t("查找{label}…", { label })}
+            aria-label={t("查找{label}", { label })}
             autoFocus
             onChange={(event) => {
               setQuery(event.target.value)

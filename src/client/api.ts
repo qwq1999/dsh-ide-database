@@ -62,7 +62,7 @@ async function post<T>(path: string, body: unknown = {}): Promise<T> {
   try {
     envelope = (await response.json()) as Envelope<T>
   } catch {
-    throw new ApiError('bad-response', `接口返回了无法解析的响应（HTTP ${String(response.status)}）`)
+    throw new ApiError('bad-response', t("接口返回了无法解析的响应（HTTP {n}）", { n: String(response.status) }))
   }
   if (envelope.ok !== true) {
     throw new ApiError(envelope.error?.code ?? 'error', envelope.error?.message ?? t("请求失败"), envelope.error?.detail)

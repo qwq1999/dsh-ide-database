@@ -796,7 +796,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       const area = inputRef.current
       const merged = mergeSqlFile(statement, imported, area?.selectionStart ?? statement.length)
       if (merged.text === statement) {
-        setFailure({ message: `文件里没有可导入的 SQL：${file.name}` })
+        setFailure({ message: t("文件里没有可导入的 SQL：{filename}", { filename: file.name }) })
         return
       }
       setSelectedRun(false)
@@ -1472,7 +1472,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         },
       },
       {
-        label: `隐藏列「${column.name}」`,
+        label: t("隐藏列「{name}」", { name: column.name }),
         disabled: shownColumns.length <= 1,
         run: () => setHiddenColumns((current) => toggleHidden(current, hiddenId)),
       },
@@ -1746,14 +1746,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     {
       id: 'format',
       label: t("格式化"),
-      title: `整理关键字大小写与换行（${shortcutLabel('console.format')}）`,
+      title: t("整理关键字大小写与换行（{shortcut}）", { shortcut: shortcutLabel('console.format') }),
       disabled: statement.trim() === '',
       onClick: applyFormat,
     },
     {
       id: 'import',
       label: t("导入"),
-      title: `从 .sql 文件读取脚本并插入到光标处（上限 ${String(MAX_SQL_IMPORT_BYTES / 1024 / 1024)} MB）`,
+      title: t("从 .sql 文件读取脚本并插入到光标处（上限 {n} MB）", { n: String(MAX_SQL_IMPORT_BYTES / 1024 / 1024) }),
       onClick: () => fileInputRef.current?.click(),
     },
     {
@@ -2332,7 +2332,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 setCaretPos(0)
               }}
               disabled={command === ''}
-              title={`清空命令框（${shortcutLabel('redis.clear')}）`}
+              title={t("清空命令框（{shortcut}）", { shortcut: shortcutLabel('redis.clear') })}
             >
               
               {t("清空")}
@@ -2655,7 +2655,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               <Loading
                 bare
                 className="dshdb-qmeta"
-                label={`正在执行 ${multiProgress.index}/${multiProgress.total}…`}
+                label={t("正在执行 {current}/{total}…", { current: multiProgress.index, total: multiProgress.total })}
               />
             ) : null}
             {multiNote !== '' ? <Tag tone="business">{multiNote}</Tag> : null}

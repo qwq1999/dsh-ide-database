@@ -300,7 +300,7 @@ export function App(props: AppProps): ReactElement {
     } catch (error) {
       if (ddlRequest.current !== request) return
       setDdlModal({ open: false, title: '', text: '', loading: false, source: '', warnings: [] })
-      notify(`读取 DDL 失败：${errorText(error)}`, 'error')
+      notify(t("读取 DDL 失败：{error}", { error: errorText(error) }), 'error')
     }
   }
 
@@ -317,7 +317,7 @@ export function App(props: AppProps): ReactElement {
       notify(t("设置已保存"), 'success')
       void refresh()
     } catch (error) {
-      notify(`保存设置失败：${errorText(error)}`, 'error')
+      notify(t("保存设置失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setSavingSettings(false)
     }
@@ -330,7 +330,7 @@ export function App(props: AppProps): ReactElement {
       updateDrivers((snapshot?.drivers ?? []).map((driver) => (driver.id === status.id ? status : driver)))
       notify(t("驱动依赖已就绪"), 'success')
     } catch (error) {
-      notify(`下载失败：${errorText(error)}`, 'error')
+      notify(t("下载失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setDownloading('')
     }
@@ -344,26 +344,26 @@ export function App(props: AppProps): ReactElement {
       if (env.java.available) notify(t("Java 运行环境已就绪"), 'success')
       else notify(t("Java 已下载，但没有检测到可执行文件"), 'error')
     } catch (error) {
-      notify(`下载 Java 失败：${errorText(error)}`, 'error')
+      notify(t("下载 Java 失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setDownloadingJava(false)
     }
   }
 
   async function deleteCustomDriver(driver: DriverStatus): Promise<void> {
-    const ok = await askConfirm(`删除自定义驱动「${driver.name}」？使用它的连接将无法连接。`)
+    const ok = await askConfirm(t("删除自定义驱动「{name}」？使用它的连接将无法连接。", { name: driver.name }))
     if (!ok) return
     try {
       const result = await api.deleteCustomDriver(driver.id)
       updateDrivers(result.drivers)
       notify(t("自定义驱动已删除"), 'success')
     } catch (error) {
-      notify(`删除失败：${errorText(error)}`, 'error')
+      notify(t("删除失败：{error}", { error: errorText(error) }), 'error')
     }
   }
 
   async function deleteConnection(connection: ClientConnection): Promise<void> {
-    const ok = await askConfirm(`删除连接「${connection.name}」？它会先移到回收站，可随时恢复。`)
+    const ok = await askConfirm(t("删除连接「{name}」？它会先移到回收站，可随时恢复。", { name: connection.name }))
     if (!ok) return
     setDeleting(true)
     try {
@@ -372,7 +372,7 @@ export function App(props: AppProps): ReactElement {
       notify(t("连接已移入回收站"), 'success')
       await refresh()
     } catch (error) {
-      notify(`删除失败：${errorText(error)}`, 'error')
+      notify(t("删除失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setDeleting(false)
     }
@@ -382,17 +382,17 @@ export function App(props: AppProps): ReactElement {
     setTrashBusy({ id: item.id, action: 'restore' })
     try {
       await api.restoreConnection(item.id)
-      notify(`连接「${item.name}」已恢复`, 'success')
+      notify(t("连接「{name}」已恢复", { name: item.name }), 'success')
       await refresh()
     } catch (error) {
-      notify(`恢复失败：${errorText(error)}`, 'error')
+      notify(t("恢复失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setTrashBusy(null)
     }
   }
 
   async function purgeConnection(item: ClientTrashedConnection): Promise<void> {
-    const ok = await askConfirm(`彻底删除连接「${item.name}」？保存的密码与结构缓存也会删除，且无法恢复。`)
+    const ok = await askConfirm(t("彻底删除连接「{name}」？保存的密码与结构缓存也会删除，且无法恢复。", { name: item.name }))
     if (!ok) return
     setTrashBusy({ id: item.id, action: 'purge' })
     try {
@@ -400,22 +400,22 @@ export function App(props: AppProps): ReactElement {
       notify(t("连接已彻底删除"), 'success')
       await refresh()
     } catch (error) {
-      notify(`删除失败：${errorText(error)}`, 'error')
+      notify(t("删除失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setTrashBusy(null)
     }
   }
 
   async function emptyTrash(): Promise<void> {
-    const ok = await askConfirm(`清空回收站中的 ${String(trash.length)} 个连接？保存的密码与结构缓存也会删除，且无法恢复。`)
+    const ok = await askConfirm(t("清空回收站中的 {n} 个连接？保存的密码与结构缓存也会删除，且无法恢复。", { n: String(trash.length) }))
     if (!ok) return
     setEmptyingTrash(true)
     try {
       const result = await api.emptyTrash()
-      notify(`已清空回收站（${String(result.purged)} 个连接）`, 'success')
+      notify(t("已清空回收站（{n} 个连接）", { n: String(result.purged) }), 'success')
       await refresh()
     } catch (error) {
-      notify(`清空回收站失败：${errorText(error)}`, 'error')
+      notify(t("清空回收站失败：{error}", { error: errorText(error) }), 'error')
     } finally {
       setEmptyingTrash(false)
     }
@@ -482,14 +482,14 @@ export function App(props: AppProps): ReactElement {
     {
       id: 'console',
       label: t("控制台"),
-      title: selectedSchema === '' ? t("查询控制台") : `查询控制台（${selectedSchema}）`,
+      title: selectedSchema === '' ? t("查询控制台") : t("查询控制台（{selectedSchema}）", { selectedSchema }),
       onClick: () =>
         openConsoleTab({ connectionId: selected?.id, ...(selectedSchema === '' ? {} : { schema: selectedSchema }) }),
     },
     {
       id: 'trash',
       label: t("回收站"),
-      title: trash.length > 0 ? `回收站（${String(trash.length)}）` : t("回收站"),
+      title: trash.length > 0 ? t("回收站（{n}）", { n: String(trash.length) }) : t("回收站"),
       onClick: () => setTrashOpen(true),
     },
     {
@@ -566,7 +566,7 @@ export function App(props: AppProps): ReactElement {
   const downloadTreeScript = useCallback(
     (filename: string, text: string): void => {
       downloadText(filename, 'application/sql', text)
-      notify(`已导出 ${filename}`, 'success')
+      notify(t("已导出 {filename}", { filename }), 'success')
     },
     [notify],
   )
@@ -821,7 +821,7 @@ export function App(props: AppProps): ReactElement {
             <StateDot tone={server ? 'success' : connectingId === selectedId ? 'warn' : 'idle'} />
             <span title={selected.name}>{selected.name}</span>
             <span>·</span>
-            <span className="dshdb-mono dshdb-muted" title={`连接 ID：${selected.id}`}>
+            <span className="dshdb-mono dshdb-muted" title={t("连接 ID：{id}", { id: selected.id })}>
               {selected.id}
             </span>
             <span>·</span>
@@ -857,14 +857,14 @@ export function App(props: AppProps): ReactElement {
         {prefetchEntry !== undefined ? (
           <span
             className="dshdb-statusbar-prefetch"
-            title={`后台正在缓存 ${selected?.name ?? t("该数据源")} 的表结构描述`}
+            title={t("后台正在缓存 {name} 的表结构描述", { name: selected?.name ?? t("该数据源") })}
           >
             <Loading
               bare
               size={11}
               label={
                 prefetchEntry.total > 0
-                  ? `缓存结构 ${prefetchEntry.done.toLocaleString()}/${prefetchEntry.total.toLocaleString()}`
+                  ? t("缓存结构 {done}/{total}", { done: prefetchEntry.done.toLocaleString(), total: prefetchEntry.total.toLocaleString() })
                   : t("正在缓存结构…")
               }
             />
