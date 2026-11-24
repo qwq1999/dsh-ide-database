@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 /**
  * Context menu for tree rows.
  *
@@ -83,7 +84,7 @@ export function TreeMenu({ menu, onClose }: { menu: TreeMenuState | null; onClos
       ref={listRef}
       className="dshdb-hmenu"
       role="menu"
-      aria-label="对象操作"
+      aria-label={t("对象操作")}
       style={{ left: menu.x, top: menu.y }}
       onPointerDown={(event) => event.stopPropagation()}
     >

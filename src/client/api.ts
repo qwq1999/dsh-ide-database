@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { ROUTE_PREFIX } from '../shared/presets.js'
 import type {
   ClientConnection,
@@ -64,7 +65,7 @@ async function post<T>(path: string, body: unknown = {}): Promise<T> {
     throw new ApiError('bad-response', `接口返回了无法解析的响应（HTTP ${String(response.status)}）`)
   }
   if (envelope.ok !== true) {
-    throw new ApiError(envelope.error?.code ?? 'error', envelope.error?.message ?? '请求失败', envelope.error?.detail)
+    throw new ApiError(envelope.error?.code ?? 'error', envelope.error?.message ?? t("请求失败"), envelope.error?.detail)
   }
   return envelope.data as T
 }

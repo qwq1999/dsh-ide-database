@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { PRESET_LABEL, PRESET_ORDER, PRESETS, presetOf } from '../../shared/presets'
 import type {
@@ -125,7 +126,7 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
       value: id as string,
       label: `${PRESET_LABEL[id]}${PRESETS[id].needsJava ? '' : ''}`,
     })),
-    ...customDrivers.map((driver) => ({ value: `custom:${driver.id}`, label: `${driver.name}（自定义）` })),
+    ...customDrivers.map((driver) => ({ value: `custom:${driver.id}`, label: t("{p1}（自定义）", { p1: driver.name }) })),
   ]
 
   // A test result or validation error only describes the draft that produced
@@ -168,15 +169,15 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
   })
 
   const validate = (draft: ConnectionDraft): string => {
-    if (draft.name === '') return '请填写连接名称'
+    if (draft.name === '') return t("请填写连接名称")
     const spec = isCustom ? undefined : PRESETS[choice as PresetId]
     const hostOptional = spec?.hostOptional === true
-    if (draft.host === '' && !hostOptional) return '请填写主机地址'
+    if (draft.host === '' && !hostOptional) return t("请填写主机地址")
     if (!hostOptional && (!Number.isInteger(draft.port) || draft.port < 1 || draft.port > 65535)) {
-      return '端口需在 1-65535 之间'
+      return t("端口需在 1-65535 之间")
     }
-    if (hostOptional && draft.database === '') return '请填写数据库文件路径'
-    if (isCustom && !customDriver) return '请选择或先新增一个自定义驱动'
+    if (hostOptional && draft.database === '') return t("请填写数据库文件路径")
+    if (isCustom && !customDriver) return t("请选择或先新增一个自定义驱动")
     return ''
   }
 
@@ -190,7 +191,7 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
     }
     if (isRedis) {
       setTestResult(null)
-      setError('Redis 连接请在保存后通过面板连接验证')
+      setError(t("Redis 连接请在保存后通过面板连接验证"))
       return
     }
     const request = requestRef.current
@@ -227,7 +228,7 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
     try {
       await api.saveConnection(draft)
       if (requestRef.current !== request) return
-      props.notify(editing ? '连接已更新' : '连接已创建', 'success')
+      props.notify(editing ? t("连接已更新") : t("连接已创建"), 'success')
       props.onSaved()
       props.onClose()
     } catch (cause) {
@@ -243,7 +244,7 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
       title={
         <span className="dshdb-inline">
           <DatabaseIcon size={14} />
-          {editing ? `编辑连接 · ${editing.name}` : '新建数据源连接'}
+          {editing ? t("编辑连接 · {p1}", { p1: editing.name }) : t("新建数据源连接")}
         </span>
       }
       onClose={props.onClose}
@@ -251,72 +252,75 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
         <>
           {editing ? (
             <Button variant="danger" size="sm" icon={<TrashIcon size={12} />} onClick={() => props.onDelete(editing)}>
-              删除
+              
+              {t("删除")}
             </Button>
           ) : null}
           <div className="dshdb-modal-foot-spacer" />
           {!isRedis ? (
             <Button onClick={() => void test()} loading={testing}>
-              测试连接
+              
+              {t("测试连接")}
             </Button>
           ) : null}
           <Button variant="primary" onClick={() => void save()} loading={saving}>
-            保存
+            
+            {t("保存")}
           </Button>
         </>
       }
     >
       <div className="dshdb-form">
         <div className="dshdb-form-grid">
-          <Field label="名称" required span>
+          <Field label={t("名称")} required span>
             <TextInput
               value={name}
               autoFocus
-              placeholder="例如 本地 MySQL"
+              placeholder={t("例如 本地 MySQL")}
               onChange={(event) => { setName(event.target.value); clearFeedback() }}
             />
           </Field>
-          <Field label="驱动" required span hint={dialect ? `方言：${dialectLabel(dialect)}` : undefined}>
+          <Field label={t("驱动")} required span hint={dialect ? t("方言：{p1}", { p1: dialectLabel(dialect) }) : undefined}>
             <Select options={driverOptions} value={choice} onValueChange={changeChoice} />
           </Field>
           {isCustom && !customDriver ? (
             <div className="dshdb-span-2">
-              <Banner tone="warn">还没有自定义驱动，请先在「设置」标签页新增。</Banner>
+              <Banner tone="warn">{t("还没有自定义驱动，请先在「设置」标签页新增。")}</Banner>
             </div>
           ) : null}
           {fileBased ? null : (
             <>
-              <Field label="主机" required>
+              <Field label={t("主机")} required>
                 <TextInput value={host} onChange={(event) => { setHost(event.target.value); clearFeedback() }} placeholder="127.0.0.1" />
               </Field>
-              <Field label="端口" required>
+              <Field label={t("端口")} required>
                 <TextInput
                   value={port}
                   inputMode="numeric"
                   onChange={(event) => { setPort(event.target.value.replace(/[^0-9]/g, '')); clearFeedback() }}
                 />
               </Field>
-              <Field label="用户名">
-                <TextInput value={user} onChange={(event) => { setUser(event.target.value); clearFeedback() }} placeholder={isRedis ? 'default' : '用户名'} />
+              <Field label={t("用户名")}>
+                <TextInput value={user} onChange={(event) => { setUser(event.target.value); clearFeedback() }} placeholder={isRedis ? 'default' : t("用户名")} />
               </Field>
-              <Field label="密码" hint={editing?.hasPassword ? '已保存密码，留空则保持不变' : undefined}>
+              <Field label={t("密码")} hint={editing?.hasPassword ? t("已保存密码，留空则保持不变") : undefined}>
                 <TextInput
                   type="password"
                   value={password}
                   autoComplete="new-password"
                   onChange={(event) => { setPassword(event.target.value); clearFeedback() }}
-                  placeholder={editing?.hasPassword ? '留空则保持不变' : '密码'}
+                  placeholder={editing?.hasPassword ? t("留空则保持不变") : t("密码")}
                 />
               </Field>
               {editing?.hasPassword ? (
                 <div className="dshdb-span-2">
-                  <Switch checked={clearPassword} onChange={(value) => { setClearPassword(value); clearFeedback() }} label="清除已保存的密码" />
+                  <Switch checked={clearPassword} onChange={(value) => { setClearPassword(value); clearFeedback() }} label={t("清除已保存的密码")} />
                 </div>
               ) : null}
             </>
           )}
           {isRedis ? (
-            <Field label="逻辑库序号" hint="Redis 数据库编号，默认 0">
+            <Field label={t("逻辑库序号")} hint={t("Redis 数据库编号，默认 0")}>
               <TextInput
                 value={redisDb}
                 inputMode="numeric"
@@ -324,16 +328,16 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
               />
             </Field>
           ) : (
-            <Field label="数据库 / 服务名" span={fileBased} hint={preset?.databaseHint ?? '可留空，连接后再选择 schema'}>
+            <Field label={t("数据库 / 服务名")} span={fileBased} hint={preset?.databaseHint ?? t("可留空，连接后再选择 schema")}>
               <TextInput
                 value={database}
                 onChange={(event) => { setDatabase(event.target.value); clearFeedback() }}
-                placeholder={fileBased ? '例如 ./data/app.db' : '可留空'}
+                placeholder={fileBased ? t("例如 ./data/app.db") : t("可留空")}
               />
             </Field>
           )}
           {!isRedis ? (
-            <Field label="额外 JDBC 参数" span hint="每行一个 key=value，例如 useSSL=false">
+            <Field label={t("额外 JDBC 参数")} span hint={t("每行一个 key=value，例如 useSSL=false")}>
               <TextArea
                 value={paramsText}
                 onChange={(event) => { setParamsText(event.target.value); clearFeedback() }}
@@ -348,8 +352,8 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
               disabled={editing != null}
               label={
                 editing == null
-                  ? '只读连接（面板与 Agent 均拒绝写操作）'
-                  : '只读连接（仅新建时设置，创建后不能修改；需变更请新建连接）'
+                  ? t("只读连接（面板与 Agent 均拒绝写操作）")
+                  : t("只读连接（仅新建时设置，创建后不能修改；需变更请新建连接）")
               }
             />
           </div>
@@ -358,16 +362,17 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
         {testResult ? (
           <Banner tone={testResult.ok ? 'success' : 'error'}>
             {testResult.ok
-              ? `连接成功 · ${testResult.server?.product ?? ''} ${testResult.server?.version ?? ''} · ${formatMs(testResult.latencyMs)}${testResult.note === undefined ? '' : ` · ${testResult.note}`}`
-              : `连接失败：${testResult.message ?? '未知错误'}`}
+              ? t("连接成功 · {p1} {p2} · {p3}{p4}", { p1: testResult.server?.product ?? '', p2: testResult.server?.version ?? '', p3: formatMs(testResult.latencyMs), p4: testResult.note === undefined ? '' : ` · ${testResult.note}` })
+              : `连接失败：${testResult.message ?? t("未知错误")}`}
           </Banner>
         ) : null}
         {error ? (
           <Banner
             tone="error"
             actions={
-              <Button size="sm" variant="ghost" title="复制错误信息" onClick={() => void copyText(error)}>
-                复制
+              <Button size="sm" variant="ghost" title={t("复制错误信息")} onClick={() => void copyText(error)}>
+                
+                {t("复制")}
               </Button>
             }
           >
@@ -376,18 +381,20 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
         ) : null}
         {testing ? (
           <span className="dshdb-muted dshdb-inline" style={{ fontSize: 11 }}>
-            <Loading label="正在测试连接…" />
+            <Loading label={t("正在测试连接…")} />
           </span>
         ) : null}
-        {isCustom ? <Tag tone="business">自定义驱动</Tag> : null}
+        {isCustom ? <Tag tone="business">{t("自定义驱动")}</Tag> : null}
         {!isRedis && dialect ? (
           <span className="dshdb-muted" style={{ fontSize: 11 }}>
-            驱动类：{customDriver?.driverClass ?? preset?.driverClass ?? '—'}
+            
+            {t("驱动类：")}{customDriver?.driverClass ?? preset?.driverClass ?? '—'}
           </span>
         ) : null}
         {!editing ? null : (
           <span className="dshdb-muted" style={{ fontSize: 11 }}>
-            连接 ID：{editing.id}
+            
+            {t("连接 ID：")}{editing.id}
           </span>
         )}
       </div>

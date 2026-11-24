@@ -1,3 +1,4 @@
+import { localizedRecord, t } from './i18n.js'
 /**
  * Shortcut registry shared by both halves: the host stores and validates the
  * overrides, the client matches them against real key events.
@@ -38,32 +39,32 @@ export interface ShortcutDef {
 }
 
 /** Scopes are separate key spaces: two scopes may share a binding. */
-export const SHORTCUT_SCOPE_LABEL: Record<ShortcutScope, string> = {
-  console: 'SQL 编辑器',
-  result: '控制台结果区',
-  table: '数据表标签页',
-  tree: '数据源树',
-  redis: 'Redis 命令框',
-}
+export const SHORTCUT_SCOPE_LABEL: Record<ShortcutScope, string> = localizedRecord({
+  console: "SQL 编辑器",
+  result: "控制台结果区",
+  table: "数据表标签页",
+  tree: "数据源树",
+  redis: "Redis 命令框",
+})
 
 export const SHORTCUTS: readonly ShortcutDef[] = [
-  { id: 'console.run', scope: 'console', label: '执行（有选中内容时只执行选中部分）', defaultBinding: 'mod+enter' },
-  { id: 'console.runCaret', scope: 'console', label: '只执行光标所在的那条语句', defaultBinding: 'mod+shift+enter' },
-  { id: 'console.complete', scope: 'console', label: '补全表名、库名、列名与关键字', defaultBinding: 'alt+/' },
-  { id: 'console.save', scope: 'console', label: '把编辑器里的 SQL 存成 .sql 文件', defaultBinding: 'mod+s' },
-  { id: 'console.explain', scope: 'console', label: '查看执行计划（不执行语句）', defaultBinding: 'mod+e' },
-  { id: 'console.comment', scope: 'console', label: '注释或取消注释选中的行', defaultBinding: 'mod+shift+/' },
-  { id: 'console.clear', scope: 'console', label: '清空编辑器（不影响已拿到的结果）', defaultBinding: 'mod+l' },
-  { id: 'console.format', scope: 'console', label: '格式化 SQL', defaultBinding: 'mod+shift+f' },
-  { id: 'console.historyOlder', scope: 'console', label: '回看上一条执行过的语句', defaultBinding: 'mod+arrowup' },
-  { id: 'console.historyNewer', scope: 'console', label: '回看下一条执行过的语句', defaultBinding: 'mod+arrowdown' },
-  { id: 'result.filter', scope: 'result', label: '跳到结果筛选框', defaultBinding: 'mod+f' },
-  { id: 'result.rerun', scope: 'result', label: '重新执行当前语句（不刷新页面）', defaultBinding: 'alt+r' },
-  { id: 'table.where', scope: 'table', label: '跳到 WHERE 输入框', defaultBinding: 'mod+f' },
-  { id: 'table.refresh', scope: 'table', label: '只刷新当前页（重算总数）', defaultBinding: 'alt+r' },
-  { id: 'tree.filter', scope: 'tree', label: '跳到筛选框', defaultBinding: 'mod+f' },
-  { id: 'tree.refresh', scope: 'tree', label: '重读当前数据源的结构', defaultBinding: 'alt+r' },
-  { id: 'redis.clear', scope: 'redis', label: '清空命令框', defaultBinding: 'mod+l' },
+  { id: 'console.run', scope: 'console', get label() { return t("执行（有选中内容时只执行选中部分）") }, defaultBinding: 'mod+enter' },
+  { id: 'console.runCaret', scope: 'console', get label() { return t("只执行光标所在的那条语句") }, defaultBinding: 'mod+shift+enter' },
+  { id: 'console.complete', scope: 'console', get label() { return t("补全表名、库名、列名与关键字") }, defaultBinding: 'alt+/' },
+  { id: 'console.save', scope: 'console', get label() { return t("把编辑器里的 SQL 存成 .sql 文件") }, defaultBinding: 'mod+s' },
+  { id: 'console.explain', scope: 'console', get label() { return t("查看执行计划（不执行语句）") }, defaultBinding: 'mod+e' },
+  { id: 'console.comment', scope: 'console', get label() { return t("注释或取消注释选中的行") }, defaultBinding: 'mod+shift+/' },
+  { id: 'console.clear', scope: 'console', get label() { return t("清空编辑器（不影响已拿到的结果）") }, defaultBinding: 'mod+l' },
+  { id: 'console.format', scope: 'console', get label() { return t("格式化 SQL") }, defaultBinding: 'mod+shift+f' },
+  { id: 'console.historyOlder', scope: 'console', get label() { return t("回看上一条执行过的语句") }, defaultBinding: 'mod+arrowup' },
+  { id: 'console.historyNewer', scope: 'console', get label() { return t("回看下一条执行过的语句") }, defaultBinding: 'mod+arrowdown' },
+  { id: 'result.filter', scope: 'result', get label() { return t("跳到结果筛选框") }, defaultBinding: 'mod+f' },
+  { id: 'result.rerun', scope: 'result', get label() { return t("重新执行当前语句（不刷新页面）") }, defaultBinding: 'alt+r' },
+  { id: 'table.where', scope: 'table', get label() { return t("跳到 WHERE 输入框") }, defaultBinding: 'mod+f' },
+  { id: 'table.refresh', scope: 'table', get label() { return t("只刷新当前页（重算总数）") }, defaultBinding: 'alt+r' },
+  { id: 'tree.filter', scope: 'tree', get label() { return t("跳到筛选框") }, defaultBinding: 'mod+f' },
+  { id: 'tree.refresh', scope: 'tree', get label() { return t("重读当前数据源的结构") }, defaultBinding: 'alt+r' },
+  { id: 'redis.clear', scope: 'redis', get label() { return t("清空命令框") }, defaultBinding: 'mod+l' },
 ]
 
 export interface ShortcutStorage {
@@ -134,7 +135,7 @@ export function isShortcutId(value: string): value is ShortcutId {
 
 export function shortcutDef(id: ShortcutId): ShortcutDef {
   const def = SHORTCUTS.find((entry) => entry.id === id)
-  if (def === undefined) throw new Error(`未知的快捷键：${id}`)
+  if (def === undefined) throw new Error(t("未知的快捷键：{p1}", { p1: id }))
   return def
 }
 
@@ -302,13 +303,13 @@ export function lenientKeybindings(raw: unknown): Record<string, string> {
 
 /** Strict variant for a save request: unknown ids and bad bindings are rejected. */
 export function parseKeybindings(raw: unknown): Record<string, string> {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new Error('keybindings 必须是对象')
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new Error(t("keybindings 必须是对象"))
   const result: Record<string, string> = {}
   for (const [id, value] of Object.entries(raw)) {
-    if (!isShortcutId(id)) throw new Error(`未知的快捷键：${id}`)
-    if (typeof value !== 'string') throw new Error(`快捷键 ${id} 的值必须是字符串`)
+    if (!isShortcutId(id)) throw new Error(t("未知的快捷键：{p1}", { p1: id }))
+    if (typeof value !== 'string') throw new Error(t("快捷键 {p1} 的值必须是字符串", { p1: id }))
     const stroke = parseBinding(value)
-    if (stroke === null) throw new Error(`无法识别的组合键：${value}（需要 Ctrl/⌘、Alt 或功能键）`)
+    if (stroke === null) throw new Error(t("无法识别的组合键：{p1}（需要 Ctrl/⌘、Alt 或功能键）", { p1: value }))
     result[id] = strokeText(stroke)
   }
   const conflicts = keybindingConflicts(result)
@@ -330,7 +331,7 @@ export function keybindingConflicts(overrides: Readonly<Record<string, string>>)
     if (ids.length < 2) continue
     const [scope, binding] = key.split('\u0000') as [ShortcutScope, string]
     const labels = ids.map((id) => `「${shortcutDef(id).label}」`).join('、')
-    conflicts.push(`${SHORTCUT_SCOPE_LABEL[scope]}：${formatBinding(binding)} 同时绑给了${labels}`)
+    conflicts.push(t("{p1}：{p2} 同时绑给了{p3}", { p1: SHORTCUT_SCOPE_LABEL[scope], p2: formatBinding(binding), p3: labels }))
   }
   return conflicts
 }

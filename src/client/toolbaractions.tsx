@@ -1,3 +1,4 @@
+import { localizedRecord, t } from './i18n.js'
 /**
  * Client-side view of the data-source toolbar: labels, icons, and the saved order.
  *
@@ -9,28 +10,28 @@ import { useEffect, useState, type ReactElement } from 'react'
 import { orderToolbarActions, type ToolbarActionId } from '../shared/toolbaractions'
 import { EditIcon, FilterIcon, PlusIcon, RecycleIcon, RefreshIcon, SettingsIcon, TerminalIcon, TrashIcon } from './icons'
 
-export const TOOLBAR_ACTION_LABEL: Record<ToolbarActionId, string> = {
-  add: '新增',
-  edit: '编辑',
-  refresh: '刷新',
-  delete: '删除',
-  filter: '筛选',
-  console: '控制台',
-  trash: '回收站',
-  settings: '设置',
-}
+export const TOOLBAR_ACTION_LABEL: Record<ToolbarActionId, string> = localizedRecord({
+  add: "新增",
+  edit: "编辑",
+  refresh: "刷新",
+  delete: "删除",
+  filter: "筛选",
+  console: "控制台",
+  trash: "回收站",
+  settings: "设置",
+})
 
 /** Tooltip / accessible name of each toolbar button. */
-export const TOOLBAR_ACTION_TITLE: Record<ToolbarActionId, string> = {
-  add: '新增数据源',
-  edit: '编辑选中的数据源',
-  refresh: '刷新选中的数据源',
-  delete: '删除选中的数据源',
-  filter: '筛选库表',
-  console: '查询控制台',
-  trash: '回收站',
-  settings: '设置',
-}
+export const TOOLBAR_ACTION_TITLE: Record<ToolbarActionId, string> = localizedRecord({
+  add: "新增数据源",
+  edit: "编辑选中的数据源",
+  refresh: "刷新选中的数据源",
+  delete: "删除选中的数据源",
+  filter: "筛选库表",
+  console: "查询控制台",
+  trash: "回收站",
+  settings: "设置",
+})
 
 export function toolbarActionIcon(id: ToolbarActionId, size = 14): ReactElement {
   switch (id) {

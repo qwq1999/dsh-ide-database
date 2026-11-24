@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 /**
  * Turn raw catalog metadata into popup rows.
  *
@@ -21,7 +22,7 @@ export interface CatalogColumn {
 }
 
 function tableDetail(table: CatalogTable, schema?: string): string | undefined {
-  if (table.kind === 'view') return '视图'
+  if (table.kind === 'view') return t("视图")
   return schema === undefined || schema === '' ? undefined : schema
 }
 
@@ -75,18 +76,18 @@ export function columnCandidates(columns: readonly CatalogColumn[]): Completion[
  * plain star stays the fallback for unknown metadata.
  */
 export function starCandidate(insert?: string, count = 0): Completion {
-  if (insert === undefined) return { name: '*', kind: 'column', detail: '所有列' }
+  if (insert === undefined) return { name: '*', kind: 'column', detail: t("所有列") }
   return { name: '*', kind: 'column', detail: `展开 ${count} 列`, insert }
 }
 
 /** Ready-to-use statement templates, only useful at the start of a statement. */
 const SNIPPETS: readonly { template: string; detail: string }[] = [
-  { template: 'SELECT * FROM ', detail: '查询模板' },
-  { template: 'SELECT COUNT(*) FROM ', detail: '计数模板' },
-  { template: 'INSERT INTO ', detail: '插入模板' },
-  { template: 'UPDATE ', detail: '更新模板' },
-  { template: 'DELETE FROM ', detail: '删除模板' },
-  { template: 'WITH ', detail: 'CTE 模板' },
+  { template: 'SELECT * FROM ', detail: t("查询模板") },
+  { template: 'SELECT COUNT(*) FROM ', detail: t("计数模板") },
+  { template: 'INSERT INTO ', detail: t("插入模板") },
+  { template: 'UPDATE ', detail: t("更新模板") },
+  { template: 'DELETE FROM ', detail: t("删除模板") },
+  { template: 'WITH ', detail: t("CTE 模板") },
 ]
 
 /**
@@ -131,7 +132,7 @@ export function aliasCandidates(relations: readonly CompletionRelation[]): Compl
     seen.add(key)
     const detail =
       relation.table === ''
-        ? '子查询'
+        ? t("子查询")
         : relation.schema === undefined || relation.schema === ''
           ? relation.table
           : `${relation.schema}.${relation.table}`

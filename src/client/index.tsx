@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement } from 'react'
+import { t, useLocale } from './i18n'
 import { App, type AppProps } from './App'
 import { ConsoleTab, ConsoleTabTitle, type ConsoleTabProps } from './ConsoleTab'
 import { TableTab, TableTabTitle, type TableTabProps } from './TableTab'
@@ -9,13 +10,13 @@ import { injectStyles } from './styles'
 const PLUGIN_ID = 'dsh-ide-database'
 const TAB_ID = 'dsh-ide-database/database'
 const TAB_KIND = 'database'
-const TAB_TITLE = '数据库'
+const TAB_TITLE = (): string => t('数据库')
 const TABLE_TAB_ID = 'dsh-ide-database/table'
 const TABLE_TAB_KIND = 'database-table'
-const TABLE_TAB_TITLE = '数据表'
+const TABLE_TAB_TITLE = (): string => t('数据表')
 const CONSOLE_TAB_ID = 'dsh-ide-database/console'
 const CONSOLE_TAB_KIND = 'database-console'
-const CONSOLE_TAB_TITLE = '查询控制台'
+const CONSOLE_TAB_TITLE = (): string => t('查询控制台')
 
 interface GuideIconProps {
   size?: number
@@ -61,12 +62,17 @@ interface ClientContext {
   inject(names: string[], callback: (host: ClientContext) => void | (() => void), label?: string): Disposer
 }
 
+function LocaleKey({ children }: { children: ReactElement }): ReactElement {
+  const locale = useLocale()
+  return <Fragment key={locale}>{children}</Fragment>
+}
+
 function GuideIcon(props: GuideIconProps): ReactElement {
   return <DatabaseIcon size={props.size ?? 18} />
 }
 
 function DatabaseTabBody(props: Record<string, unknown>): ReactElement {
-  return <App {...(props as unknown as AppProps)} />
+  return <LocaleKey><App {...(props as unknown as AppProps)} /></LocaleKey>
 }
 
 /** The database chip in the tab strip: the same database glyph the guide uses. */
@@ -74,26 +80,26 @@ function DatabaseTabChip(): ReactElement {
   return (
     <>
       <DatabaseIcon size={13} />
-      <span>{TAB_TITLE}</span>
+      <span>{TAB_TITLE()}</span>
     </>
   )
 }
 
 function TableTabBody(props: Record<string, unknown>): ReactElement {
-  return <TableTab {...(props as unknown as TableTabProps)} />
+  return <LocaleKey><TableTab {...(props as unknown as TableTabProps)} /></LocaleKey>
 }
 
 function TableTabChip(props: Record<string, unknown>): ReactElement {
-  return <TableTabTitle {...(props as unknown as TableTabProps)} />
+  return <LocaleKey><TableTabTitle {...(props as unknown as TableTabProps)} /></LocaleKey>
 }
 
 function ConsoleTabBody(props: Record<string, unknown>): ReactElement {
-  return <ConsoleTab {...(props as unknown as ConsoleTabProps)} />
+  return <LocaleKey><ConsoleTab {...(props as unknown as ConsoleTabProps)} /></LocaleKey>
 }
 
 /** Console chips show the terminal glyph through the console's own title. */
 function ConsoleTabChip(): ReactElement {
-  return <ConsoleTabTitle />
+  return <LocaleKey><ConsoleTabTitle /></LocaleKey>
 }
 
 export const name = PLUGIN_ID
@@ -111,14 +117,14 @@ export function apply(ctx: ClientContext): void {
       host.sidebarRightTabs.register({
         id: TAB_ID,
         kind: TAB_KIND,
-        title: () => TAB_TITLE,
+        title: TAB_TITLE,
         keepMounted: true,
         guide: [
           {
             id: TAB_KIND,
             order: 38,
-            title: () => TAB_TITLE,
-            description: () => '浏览和查询 MySQL、Oracle、达梦、OceanBase 与 Redis 数据源',
+            title: TAB_TITLE,
+            description: () => t('浏览和查询 MySQL、Oracle、达梦、OceanBase 与 Redis 数据源'),
             icon: GuideIcon,
           },
         ],
@@ -127,14 +133,14 @@ export function apply(ctx: ClientContext): void {
       host.sidebarRightTabs.register({
         id: TABLE_TAB_ID,
         kind: TABLE_TAB_KIND,
-        title: () => TABLE_TAB_TITLE,
+        title: TABLE_TAB_TITLE,
         multiple: true,
       })
       // Each console open gets its own tab, so every connection can run its own query.
       host.sidebarRightTabs.register({
         id: CONSOLE_TAB_ID,
         kind: CONSOLE_TAB_KIND,
-        title: () => CONSOLE_TAB_TITLE,
+        title: CONSOLE_TAB_TITLE,
         multiple: true,
       })
       host.slots.inject('sidebar.right.pane.tab', () => {

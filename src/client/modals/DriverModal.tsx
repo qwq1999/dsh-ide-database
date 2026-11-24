@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { SQL_DIALECT_LABEL } from '../../shared/presets'
 import { sqlDialectOf } from '../../shared/dialect'
@@ -77,24 +78,24 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
 
   const save = async () => {
     if (name.trim() === '') {
-      setError('请填写驱动名称')
+      setError(t("请填写驱动名称"))
       return
     }
     if (driverClass.trim() === '') {
-      setError('请填写 JDBC 驱动类名')
+      setError(t("请填写 JDBC 驱动类名"))
       return
     }
     if (!/^jdbc:/.test(urlTemplate.trim())) {
-      setError('JDBC URL 模板需以 jdbc: 开头')
+      setError(t("JDBC URL 模板需以 jdbc: 开头"))
       return
     }
     if (!urlTemplate.includes('{{host}}')) {
-      setError('JDBC URL 模板需包含 {{host}} 占位符')
+      setError(t("JDBC URL 模板需包含 {{host}} 占位符"))
       return
     }
     const jars = parseJars(jarsText)
     if (jars.length === 0) {
-      setError('请至少填写一行 Maven 坐标：group:artifact:version')
+      setError(t("请至少填写一行 Maven 坐标：group:artifact:version"))
       return
     }
     const request = requestRef.current
@@ -110,7 +111,7 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
         jars,
       })
       if (requestRef.current !== request) return
-      props.notify(props.editing ? '自定义驱动已更新' : '自定义驱动已创建', 'success')
+      props.notify(props.editing ? t("自定义驱动已更新") : t("自定义驱动已创建"), 'success')
       props.onSaved(response.drivers)
       props.onClose()
     } catch (cause) {
@@ -126,33 +127,34 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
       title={
         <span className="dshdb-inline">
           <DatabaseIcon size={14} />
-          {props.editing ? `编辑驱动 · ${props.editing.name}` : '新增自定义驱动'}
+          {props.editing ? t("编辑驱动 · {p1}", { p1: props.editing.name }) : t("新增自定义驱动")}
         </span>
       }
       onClose={props.onClose}
       footer={
         <>
           <div className="dshdb-modal-foot-spacer" />
-          <Button onClick={props.onClose}>取消</Button>
+          <Button onClick={props.onClose}>{t("取消")}</Button>
           <Button variant="primary" loading={saving} onClick={() => void save()}>
-            保存
+            
+            {t("保存")}
           </Button>
         </>
       }
     >
       <div className="dshdb-form">
         <div className="dshdb-form-grid">
-          <Field label="名称" required span>
-            <TextInput value={name} autoFocus placeholder="例如 ClickHouse" onChange={(event) => { setName(event.target.value); setError('') }} />
+          <Field label={t("名称")} required span>
+            <TextInput value={name} autoFocus placeholder={t("例如 ClickHouse")} onChange={(event) => { setName(event.target.value); setError('') }} />
           </Field>
-          <Field label="方言" required>
+          <Field label={t("方言")} required>
             <Select
               options={DIALECT_OPTIONS}
               value={dialect}
               onValueChange={(value) => { setDialect(value as SqlDialect); setError('') }}
             />
           </Field>
-          <Field label="驱动类" required>
+          <Field label={t("驱动类")} required>
             <TextInput
               value={driverClass}
               placeholder="com.example.jdbc.Driver"
@@ -160,18 +162,18 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
             />
           </Field>
           <Field
-            label="JDBC URL 模板"
+            label={t("JDBC URL 模板")}
             required
             span
-            hint="占位符：{{host}} {{port}} {{database}}，例如 jdbc:mysql://{{host}}:{{port}}/{{database}}"
+            hint={t("占位符：{{host}} {{port}} {{database}}，例如 jdbc:mysql://{{host}}:{{port}}/{{database}}")}
           >
             <TextInput value={urlTemplate} onChange={(event) => { setUrlTemplate(event.target.value); setError('') }} />
           </Field>
           <Field
-            label="Maven 依赖"
+            label={t("Maven 依赖")}
             required
             span
-            hint="每行一个 group:artifact:version；加载顺序即书写顺序"
+            hint={t("每行一个 group:artifact:version；加载顺序即书写顺序")}
           >
             <TextArea
               value={jarsText}
@@ -185,8 +187,9 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
           <Banner
             tone="error"
             actions={
-              <Button size="sm" variant="ghost" title="复制错误信息" onClick={() => void copyText(error)}>
-                复制
+              <Button size="sm" variant="ghost" title={t("复制错误信息")} onClick={() => void copyText(error)}>
+                
+                {t("复制")}
               </Button>
             }
           >

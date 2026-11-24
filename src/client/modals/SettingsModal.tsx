@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { ReactElement } from 'react'
 import type { DbSettings, DriverStatus, EnvStatus } from '../../shared/types'
 import { SettingsView } from '../views/SettingsView'
@@ -24,7 +25,7 @@ export interface SettingsModalProps {
 export function SettingsModal(props: SettingsModalProps): ReactElement | null {
   if (!props.open) return null
   return (
-    <Modal open title="数据库设置" width={720} onClose={props.onClose}>
+    <Modal open title={t("数据库设置")} width={720} onClose={props.onClose}>
       <SettingsView
         settings={props.settings}
         env={props.env}

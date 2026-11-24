@@ -1,3 +1,4 @@
+import { t } from './i18n'
 /**
  * Query console in its own right Sidebar tab, opened from the toolbar button.
  *
@@ -248,7 +249,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
   const noteCopied = useCallback(
     (label: string) =>
       (ok: boolean): void => {
-        setExportNote(ok ? `${label} 已复制` : '复制失败：这个环境不允许访问剪贴板')
+        setExportNote(ok ? t("{p1} 已复制", { p1: label }) : t("复制失败：这个环境不允许访问剪贴板"))
       },
     [],
   )
@@ -420,7 +421,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
   const askConfirm = useCallback((message: string, detail?: string): Promise<boolean> => {
     return new Promise<boolean>((resolve) => {
       setConfirm({
-        request: { title: '确认执行', message, detail, danger: true, confirmLabel: '执行' },
+        request: { title: t("确认执行"), message, detail, danger: true, confirmLabel: t("执行") },
         resolve,
       })
     })
@@ -754,7 +755,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           setScriptResults(collected)
           setScriptIndex(Math.max(0, collected.length - 1))
           const failure = failureText(error)
-          setFailure({ message: `第 ${index + 1}/${parts.length} 条语句执行失败：${failure.message}`, detail: failure.detail ?? part })
+          setFailure({ message: t("第 {p1}/{p2} 条语句执行失败：{p3}", { p1: index + 1, p2: parts.length, p3: failure.message }), detail: failure.detail ?? part })
           if (last !== null) {
             setResult(last)
             setPage(0)
@@ -770,7 +771,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       setPage(0)
       setBase('')
       setSourceSql(parts[parts.length - 1] ?? '')
-      setMultiNote(`已顺序执行 ${parts.length} 条语句`)
+      setMultiNote(t("已顺序执行 {p1} 条语句", { p1: parts.length }))
       if (last !== null) setHistory(annotateHistory('sql', parts.join(';\n'), { rows: last.rows.length, elapsedMs: last.elapsedMs }))
       if (parts.some((part) => looksLikeDdl(part, sqlDialectOf(connection?.dialect)))) {
         completionCatalog.current?.clear()
@@ -787,7 +788,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
   const importSqlFile = async (file: File | undefined): Promise<void> => {
     if (file === undefined) return
     if (file.size > MAX_SQL_IMPORT_BYTES) {
-      setFailure({ message: `文件过大：${file.name}（上限 ${String(MAX_SQL_IMPORT_BYTES / 1024 / 1024)} MB）` })
+      setFailure({ message: t("文件过大：{p1}（上限 {p2} MB）", { p1: file.name, p2: String(MAX_SQL_IMPORT_BYTES / 1024 / 1024) }) })
       return
     }
     try {
@@ -828,7 +829,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     if (parts.length === 0) return
     const isWrite = parts.some((part) => looksLikeWrite(part, sqlDialectOf(connection?.dialect)))
     if (isWrite && settings?.confirmDestructive === true) {
-      const ok = await askConfirm(parts.length > 1 ? `即将顺序执行 ${parts.length} 条语句（含写语句），可能修改或删除数据。` : '即将执行写语句，可能修改或删除数据。', body)
+      const ok = await askConfirm(parts.length > 1 ? t("即将顺序执行 {p1} 条语句（含写语句），可能修改或删除数据。", { p1: parts.length }) : t("即将执行写语句，可能修改或删除数据。"), body)
       if (!ok) return
     }
     if (parts.length > 1) {
@@ -913,7 +914,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         await withConnection(selectedId, () => api.tx(selectedId, action))
         txOpenRef.current = selectedId
         setTx('open')
-        setTxNote('事务已开始，提交前可回滚')
+        setTxNote(t("事务已开始，提交前可回滚"))
       } else {
         // commit/rollback finalize an EXISTING transaction. Retrying them
         // after a reconnect would act on a fresh session with no active
@@ -925,14 +926,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           if (error instanceof ApiError && error.code === 'not-connected') {
             txOpenRef.current = ''
             setTx('idle')
-            setFailure({ message: '连接已断开，事务可能已丢失', detail: '未提交更改可能已丢失，请检查数据后重试。' })
+            setFailure({ message: t("连接已断开，事务可能已丢失"), detail: t("未提交更改可能已丢失，请检查数据后重试。") })
             return
           }
           throw error
         }
         txOpenRef.current = ''
         setTx('idle')
-        setTxNote(action === 'commit' ? '事务已提交' : '事务已回滚')
+        setTxNote(action === 'commit' ? t("事务已提交") : t("事务已回滚"))
       }
       setPlan(null)
       setResult(null)
@@ -963,7 +964,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       setPage(0)
       setBase('')
       if (next.plan === undefined) {
-        setFailure({ message: next.warnings.join('；') || '没有返回执行计划', detail: next.statements.join('\n') })
+        setFailure({ message: next.warnings.join('；') || t("没有返回执行计划"), detail: next.statements.join('\n') })
       }
     } catch (error) {
       if (token !== planToken.current) return
@@ -1131,13 +1132,13 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     const isWrite = looksLikeRedisWrite(text)
     if (isWrite && connection?.readOnly === true) {
       setValueError({
-        message: '这是一条只读连接，不能执行写命令',
-        detail: '把连接设置里的「只读」关掉，再执行要修改 Redis 数据的命令',
+        message: t("这是一条只读连接，不能执行写命令"),
+        detail: t("把连接设置里的「只读」关掉，再执行要修改 Redis 数据的命令"),
       })
       return
     }
     if (isWrite && settings?.confirmDestructive === true) {
-      const ok = await askConfirm('即将执行会修改 Redis 数据的命令。', text)
+      const ok = await askConfirm(t("即将执行会修改 Redis 数据的命令。"), text)
       if (!ok) return
     }
     recallRef.current = -1
@@ -1437,37 +1438,37 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       isBinaryType(column.typeName, connection?.dialect) ||
       (index >= 0 && filteredRows.some((row) => isBinaryCell(column, row[index] ?? null, connection?.dialect)))
     return [
-      { label: '按此列升序', disabled: active === 'asc', run: () => setRowSort({ column: column.name, index, direction: 'asc' }) },
-      { label: '按此列降序', disabled: active === 'desc', run: () => setRowSort({ column: column.name, index, direction: 'desc' }) },
-      { label: '清除排序', disabled: rowSort === null, run: () => setRowSort(null) },
-      { label: `复制列名「${column.name}」`, run: () => void copyText(column.name).then(noteCopied('列名')) },
+      { label: t("按此列升序"), disabled: active === 'asc', run: () => setRowSort({ column: column.name, index, direction: 'asc' }) },
+      { label: t("按此列降序"), disabled: active === 'desc', run: () => setRowSort({ column: column.name, index, direction: 'desc' }) },
+      { label: t("清除排序"), disabled: rowSort === null, run: () => setRowSort(null) },
+      { label: t("复制列名「{p1}」", { p1: column.name }), run: () => void copyText(column.name).then(noteCopied(t("列名"))) },
       {
-        label: `复制本列值（${filteredRows.length} 行）`,
+        label: t("复制本列值（{p1} 行）", { p1: filteredRows.length }),
         disabled: filteredRows.length === 0 || index < 0,
-        run: () => void copyText(columnValues(filteredRows, index)).then(noteCopied('本列值')),
+        run: () => void copyText(columnValues(filteredRows, index)).then(noteCopied(t("本列值"))),
       },
       {
-        label: binary ? '复制为 IN 列表（二进制列无法匹配）' : '复制为 IN 列表',
+        label: binary ? t("复制为 IN 列表（二进制列无法匹配）") : t("复制为 IN 列表"),
         disabled: filteredRows.length === 0 || index < 0 || binary,
-        run: () => void copyText(inListOf(connection?.dialect ?? 'mysql', filteredRows, index, column)).then(noteCopied('IN 列表')),
+        run: () => void copyText(inListOf(connection?.dialect ?? 'mysql', filteredRows, index, column)).then(noteCopied(t("IN 列表"))),
       },
       {
-        label: '复制本列（逗号分隔）',
+        label: t("复制本列（逗号分隔）"),
         disabled: filteredRows.length === 0 || index < 0,
-        run: () => void copyText(commaValues(filteredRows, index)).then(noteCopied('逗号分隔')),
+        run: () => void copyText(commaValues(filteredRows, index)).then(noteCopied(t("逗号分隔"))),
       },
       {
-        label: '复制全部列名',
+        label: t("复制全部列名"),
         disabled: displayColumns.length === 0,
-        run: () => void copyText(columnNames(connection?.dialect ?? 'mysql', displayColumns)).then(noteCopied('全部列名')),
+        run: () => void copyText(columnNames(connection?.dialect ?? 'mysql', displayColumns)).then(noteCopied(t("全部列名"))),
       },
       {
-        label: `复制查询语句（${displayColumns.length} 列）`,
+        label: t("复制查询语句（{p1} 列）", { p1: displayColumns.length }),
         disabled: displayColumns.length === 0 || tableTarget() === null,
         run: () => {
           const target = tableTarget()
           if (target === null) return
-          void copyText(selectColumnsSql(connection?.dialect ?? 'mysql', target.schema, target.table, displayColumns)).then(noteCopied('查询语句'))
+          void copyText(selectColumnsSql(connection?.dialect ?? 'mysql', target.schema, target.table, displayColumns)).then(noteCopied(t("查询语句")))
         },
       },
       {
@@ -1476,7 +1477,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         run: () => setHiddenColumns((current) => toggleHidden(current, hiddenId)),
       },
       {
-        label: '按此列分组计数',
+        label: t("按此列分组计数"),
         disabled: tableTarget() === null,
         run: () => {
           const target = tableTarget()
@@ -1488,12 +1489,12 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         },
       },
       {
-        label: '只看这一列',
+        label: t("只看这一列"),
         disabled: displayColumns.length <= 1,
         run: () => setHiddenColumns(onlyColumn(displayColumns, hiddenId, columns)),
       },
       {
-        label: hiddenCount === 0 ? '显示全部列' : `显示全部列（已隐藏 ${hiddenCount} 列）`,
+        label: hiddenCount === 0 ? t("显示全部列") : t("显示全部列（已隐藏 {p1} 列）", { p1: hiddenCount }),
         disabled: hiddenCount === 0,
         run: () => setHiddenColumns(null),
       },
@@ -1524,14 +1525,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     (cell: CellMenuTarget): ColumnMenuItem[] => {
       const binary = isBinaryCell(cell.column, cell.value, connection?.dialect)
       return [
-      { label: '查看完整值', run: () => setCellView(cellValueView(cell.column.name, cell.value)) },
+      { label: t("查看完整值"), run: () => setCellView(cellValueView(cell.column.name, cell.value)) },
       // Filter matches the raw displayed text (rowfilter.ts uses formatCell),
       // NOT the clipboard text, which prefixes =+-@ values with an anti-injection
       // apostrophe — filtering on that would match zero rows and look like data loss.
-      { label: '用该值筛选当前页', run: () => setRowFilter(formatCell(cell.value)) },
-      { label: '复制单元格值', run: () => void copyText(cellCopyText(cell.value)).then(noteCopied('单元格值')) },
+      { label: t("用该值筛选当前页"), run: () => setRowFilter(formatCell(cell.value)) },
+      { label: t("复制单元格值"), run: () => void copyText(cellCopyText(cell.value)).then(noteCopied(t("单元格值"))) },
       {
-        label: '复制 INSERT 语句',
+        label: t("复制 INSERT 语句"),
         disabled: tableTarget() === null,
         run: () => {
           const target = tableTarget()
@@ -1543,13 +1544,13 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         },
       },
       {
-        label: binary ? '复制 WHERE 条件（二进制值无法匹配）' : '复制 WHERE 条件',
+        label: binary ? t("复制 WHERE 条件（二进制值无法匹配）") : t("复制 WHERE 条件"),
         disabled: binary,
-        run: () => void copyText(`WHERE ${cellWhere(connection?.dialect ?? 'mysql', cell.column, cell.value)}`).then(noteCopied('WHERE 条件')),
+        run: () => void copyText(`WHERE ${cellWhere(connection?.dialect ?? 'mysql', cell.column, cell.value)}`).then(noteCopied(t("WHERE 条件"))),
       },
       {
-        label: `复制整行（${displayColumns.length} 列，制表符分隔）`,
-        run: () => void copyText(rowToTsv(displayColumns, displayRows[cell.rowIndex] ?? cell.row)).then(noteCopied('整行')),
+        label: t("复制整行（{p1} 列，制表符分隔）", { p1: displayColumns.length }),
+        run: () => void copyText(rowToTsv(displayColumns, displayRows[cell.rowIndex] ?? cell.row)).then(noteCopied(t("整行"))),
       },
     ]
     },
@@ -1590,8 +1591,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       <div className="dshdb-qtab">
         <EmptyState
           icon={<DatabaseIcon size={22} />}
-          title="还没有数据源"
-          description="先在「数据库」标签页中新增数据源，再回来执行查询。"
+          title={t("还没有数据源")}
+          description={t("先在「数据库」标签页中新增数据源，再回来执行查询。")}
         />
       </div>
     )
@@ -1618,7 +1619,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     openTableTab({ connectionId: selectedId, schema: target.schema, table: target.table, kind })
   }
   const noTableNote = (): void => {
-    setExportNote('当前语句没有目标表，无法导出 SQL')
+    setExportNote(t("当前语句没有目标表，无法导出 SQL"))
     setTimeout(() => setExportNote(''), 5000)
   }
   /** Expand any bridge-capped cells before they reach the export renderer. */
@@ -1642,7 +1643,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       rows: await expandRows(displayColumns, displayRows),
     })
     downloadText(exportFilename(target?.schema ?? '', target?.table ?? 'console', format), payload.mime, payload.text)
-    setExportNote(`${format.toUpperCase()} 已导出 ${displayRows.length} 行`)
+    setExportNote(t("{p1} 已导出 {p2} 行", { p1: format.toUpperCase(), p2: displayRows.length }))
     setTimeout(() => setExportNote(''), 5000)
   }
   /** Save only the checked rows of the current page. */
@@ -1665,7 +1666,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
       rows: await expandRows(displayColumns, picked),
     })
     downloadText(exportFilename(target?.schema ?? '', target?.table ?? 'console', format), payload.mime, payload.text)
-    setExportNote(`${format.toUpperCase()} 已导出 ${picked.length} 行`)
+    setExportNote(t("{p1} 已导出 {p2} 行", { p1: format.toUpperCase(), p2: picked.length }))
     setTimeout(() => setExportNote(''), 5000)
     setSelectedRows(new Set())
   }
@@ -1686,7 +1687,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         limit: EXPORT_LIMIT,
         batch: EXPORT_BATCH,
         cancelled: () => exportCancelled.current,
-        onProgress: (count) => setExportNote(`${format.toUpperCase()} 正在取 ${formatCount(count)} 行…`),
+        onProgress: (count) => setExportNote(t("{p1} 正在取 {p2} 行…", { p1: format.toUpperCase(), p2: formatCount(count) })),
         fetch: async ({ page: sourcePage }) => {
           const sqlText = wrapPage(connection?.dialect ?? 'mysql', base, EXPORT_BATCH, sourcePage)
           const next = await queryWithRetry(
@@ -1701,7 +1702,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         },
       })
       if (exportCancelled.current) {
-        setExportNote(`${format.toUpperCase()} 导出已取消`)
+        setExportNote(t("{p1} 导出已取消", { p1: format.toUpperCase() }))
         setTimeout(() => setExportNote(''), 5000)
         return
       }
@@ -1715,7 +1716,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         rows: await expandRows(cols, data),
       })
       downloadText(exportFilename(target?.schema ?? '', target?.table ?? 'console', format), payload.mime, payload.text)
-      setExportNote(`${format.toUpperCase()} 已导出 ${data.length} 行`)
+      setExportNote(t("{p1} 已导出 {p2} 行", { p1: format.toUpperCase(), p2: data.length }))
       setTimeout(() => setExportNote(''), 5000)
     } catch (error) {
       setFailure(failureText(error))
@@ -1728,44 +1729,44 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
   const toolbarActions: ConsoleToolbarAction[] = [
     {
       id: 'run',
-      label: '执行',
-      title: '有选中内容时只执行选中部分',
+      label: t("执行"),
+      title: t("有选中内容时只执行选中部分"),
       variant: 'primary',
       loading: running,
       onClick: () => void run(),
     },
-    { id: 'cancel', label: '取消', disabled: !running, onClick: () => void cancel() },
+    { id: 'cancel', label: t("取消"), disabled: !running, onClick: () => void cancel() },
     {
       id: 'history',
-      label: '历史',
+      label: t("历史"),
       expanded: historyOpen,
       disabled: history.length === 0,
       onClick: () => setHistoryOpen((open) => !open),
     },
     {
       id: 'format',
-      label: '格式化',
+      label: t("格式化"),
       title: `整理关键字大小写与换行（${shortcutLabel('console.format')}）`,
       disabled: statement.trim() === '',
       onClick: applyFormat,
     },
     {
       id: 'import',
-      label: '导入',
+      label: t("导入"),
       title: `从 .sql 文件读取脚本并插入到光标处（上限 ${String(MAX_SQL_IMPORT_BYTES / 1024 / 1024)} MB）`,
       onClick: () => fileInputRef.current?.click(),
     },
     {
       id: 'save',
-      label: '保存',
-      title: '把编辑器里的 SQL 保存为 .sql 文件',
+      label: t("保存"),
+      title: t("把编辑器里的 SQL 保存为 .sql 文件"),
       disabled: statement.trim() === '',
       onClick: saveSqlFile,
     },
     {
       id: 'clear',
-      label: '清空',
-      title: '清空编辑器里的 SQL（不影响已经拿到的结果）',
+      label: t("清空"),
+      title: t("清空编辑器里的 SQL（不影响已经拿到的结果）"),
       disabled: statement === '',
       onClick: () => {
         setStatement('')
@@ -1776,53 +1777,53 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     },
     {
       id: 'copy',
-      label: '复制 SQL',
-      visibleLabel: statementFlash.copied ? '已复制' : '复制 SQL',
-      title: '复制选中的 SQL；没有选中时复制光标所在的那条',
+      label: t("复制 SQL"),
+      visibleLabel: statementFlash.copied ? t("已复制") : t("复制 SQL"),
+      title: t("复制选中的 SQL；没有选中时复制光标所在的那条"),
       disabled: statement.trim() === '',
       onClick: copyStatement,
     },
     {
       id: 'explain',
-      label: '执行计划',
-      title: '查看当前语句的执行计划（不会真正执行语句）',
+      label: t("执行计划"),
+      title: t("查看当前语句的执行计划（不会真正执行语句）"),
       loading: planRunning,
       disabled: statement.trim() === '' || running,
       onClick: () => void explainPlan(),
     },
     {
       id: 'openTable',
-      label: '打开数据表',
-      title: '在新标签页打开编辑器里这条语句查询的表',
+      label: t("打开数据表"),
+      title: t("在新标签页打开编辑器里这条语句查询的表"),
       disabled: editorTarget() === null || selectedId === '',
       onClick: () => void openEditorTable(),
     },
     {
       id: 'txStart',
-      label: '事务',
-      title: '发送 BEGIN，开启手动事务',
+      label: t("事务"),
+      title: t("发送 BEGIN，开启手动事务"),
       disabled: txButtonDisabled(tx, 'start') || txBusy || selectedId === '',
       onClick: () => void runTx('start'),
     },
     {
       id: 'txCommit',
-      label: '提交',
-      title: '提交当前事务',
+      label: t("提交"),
+      title: t("提交当前事务"),
       disabled: txButtonDisabled(tx, 'commit') || txBusy,
       onClick: () => void runTx('commit'),
     },
     {
       id: 'txRollback',
-      label: '回滚',
-      title: '回滚当前事务',
+      label: t("回滚"),
+      title: t("回滚当前事务"),
       disabled: txButtonDisabled(tx, 'rollback') || txBusy,
       onClick: () => void runTx('rollback'),
     },
     {
       id: 'export',
-      label: '导出',
-      ariaLabel: '导出结果',
-      title: exporting ? '正在导出…' : '导出结果',
+      label: t("导出"),
+      ariaLabel: t("导出结果"),
+      title: exporting ? t("正在导出…") : t("导出结果"),
       disabled: running || exporting || rows.length === 0,
       onClick: () => setExportOpen((open) => !open),
     },
@@ -1888,39 +1889,39 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     const groups: MenuGroupSpec[] = [
       {
         id: 'page',
-        label: '导出当前页',
+        label: t("导出当前页"),
         leaves: [
-          { id: 'page-csv', label: `当前页 CSV（${filteredRows.length} 行）`, disabled: filteredRows.length === 0, onSelect: () => void exportPage('csv') },
-          { id: 'page-json', label: `当前页 JSON（${filteredRows.length} 行）`, disabled: filteredRows.length === 0, onSelect: () => void exportPage('json') },
-          { id: 'page-sql', label: `当前页 SQL（${filteredRows.length} 行）`, disabled: filteredRows.length === 0, onSelect: () => void exportPage('sql') },
-          { id: 'page-md', label: `当前页 Markdown（${filteredRows.length} 行）`, disabled: filteredRows.length === 0, onSelect: () => void exportPage('md') },
+          { id: 'page-csv', label: t("当前页 CSV（{p1} 行）", { p1: filteredRows.length }), disabled: filteredRows.length === 0, onSelect: () => void exportPage('csv') },
+          { id: 'page-json', label: t("当前页 JSON（{p1} 行）", { p1: filteredRows.length }), disabled: filteredRows.length === 0, onSelect: () => void exportPage('json') },
+          { id: 'page-sql', label: t("当前页 SQL（{p1} 行）", { p1: filteredRows.length }), disabled: filteredRows.length === 0, onSelect: () => void exportPage('sql') },
+          { id: 'page-md', label: t("当前页 Markdown（{p1} 行）", { p1: filteredRows.length }), disabled: filteredRows.length === 0, onSelect: () => void exportPage('md') },
         ],
       },
       ...(selectedRows.size > 0
         ? [
             {
               id: 'selected',
-              label: '导出已选',
+              label: t("导出已选"),
               leaves: [
-                { id: 'selected-csv', label: `已选 CSV（${selectedRows.size} 行）`, onSelect: () => void exportSelected('csv') },
-                { id: 'selected-json', label: `已选 JSON（${selectedRows.size} 行）`, onSelect: () => void exportSelected('json') },
-                { id: 'selected-sql', label: `已选 SQL（${selectedRows.size} 行）`, onSelect: () => void exportSelected('sql') },
-                { id: 'selected-md', label: `已选 Markdown（${selectedRows.size} 行）`, onSelect: () => void exportSelected('md') },
+                { id: 'selected-csv', label: t("已选 CSV（{p1} 行）", { p1: selectedRows.size }), onSelect: () => void exportSelected('csv') },
+                { id: 'selected-json', label: t("已选 JSON（{p1} 行）", { p1: selectedRows.size }), onSelect: () => void exportSelected('json') },
+                { id: 'selected-sql', label: t("已选 SQL（{p1} 行）", { p1: selectedRows.size }), onSelect: () => void exportSelected('sql') },
+                { id: 'selected-md', label: t("已选 Markdown（{p1} 行）", { p1: selectedRows.size }), onSelect: () => void exportSelected('md') },
               ],
             },
           ]
         : []),
       {
         id: 'copy-page',
-        label: '复制当前页',
+        label: t("复制当前页"),
         leaves: [
-          { id: 'copy-page-md', label: '复制当前页 Markdown', disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toMarkdown(displayColumns, expanded))).then(noteCopied('Markdown')) },
-          { id: 'copy-page-csv', label: '复制当前页 CSV', disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toCsv(displayColumns, expanded))).then(noteCopied('CSV')) },
-          { id: 'copy-page-tsv', label: '复制当前页 TSV', disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toTsv(displayColumns, expanded))).then(noteCopied('TSV')) },
-          { id: 'copy-page-json', label: '复制当前页 JSON', disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toJson(displayColumns, expanded))).then(noteCopied('JSON')) },
+          { id: 'copy-page-md', label: t("复制当前页 Markdown"), disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toMarkdown(displayColumns, expanded))).then(noteCopied('Markdown')) },
+          { id: 'copy-page-csv', label: t("复制当前页 CSV"), disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toCsv(displayColumns, expanded))).then(noteCopied('CSV')) },
+          { id: 'copy-page-tsv', label: t("复制当前页 TSV"), disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toTsv(displayColumns, expanded))).then(noteCopied('TSV')) },
+          { id: 'copy-page-json', label: t("复制当前页 JSON"), disabled: filteredRows.length === 0, onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toJson(displayColumns, expanded))).then(noteCopied('JSON')) },
           {
             id: 'copy-page-sql',
-            label: '复制当前页 SQL',
+            label: t("复制当前页 SQL"),
             disabled: filteredRows.length === 0 || tableTarget() === null,
             onSelect: () => {
               const target = tableTarget()
@@ -1936,13 +1937,13 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         ? [
             {
               id: 'copy-selected',
-              label: '复制已选',
+              label: t("复制已选"),
               leaves: [
-                { id: 'copy-selected-md', label: '复制已选 Markdown', onSelect: () => copySelected('md') },
-                { id: 'copy-selected-csv', label: '复制已选 CSV', onSelect: () => copySelected('csv') },
-                { id: 'copy-selected-tsv', label: '复制已选 TSV', onSelect: () => copySelected('tsv') },
-                { id: 'copy-selected-json', label: '复制已选 JSON', onSelect: () => copySelected('json') },
-                { id: 'copy-selected-sql', label: '复制已选 SQL', onSelect: () => copySelected('sql') },
+                { id: 'copy-selected-md', label: t("复制已选 Markdown"), onSelect: () => copySelected('md') },
+                { id: 'copy-selected-csv', label: t("复制已选 CSV"), onSelect: () => copySelected('csv') },
+                { id: 'copy-selected-tsv', label: t("复制已选 TSV"), onSelect: () => copySelected('tsv') },
+                { id: 'copy-selected-json', label: t("复制已选 JSON"), onSelect: () => copySelected('json') },
+                { id: 'copy-selected-sql', label: t("复制已选 SQL"), onSelect: () => copySelected('sql') },
               ],
             },
           ]
@@ -1951,12 +1952,12 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
         ? [
             {
               id: 'all',
-              label: '导出全部',
+              label: t("导出全部"),
               leaves: [
-                { id: 'all-csv', label: `全部 CSV（最多 ${EXPORT_LIMIT} 行）`, disabled: exporting, onSelect: () => void exportAll('csv') },
-                { id: 'all-json', label: `全部 JSON（最多 ${EXPORT_LIMIT} 行）`, disabled: exporting, onSelect: () => void exportAll('json') },
-                { id: 'all-sql', label: `全部 SQL（最多 ${EXPORT_LIMIT} 行）`, disabled: exporting, onSelect: () => void exportAll('sql') },
-                { id: 'all-md', label: `全部 Markdown（最多 ${EXPORT_LIMIT} 行）`, disabled: exporting, onSelect: () => void exportAll('md') },
+                { id: 'all-csv', label: t("全部 CSV（最多 {p1} 行）", { p1: EXPORT_LIMIT }), disabled: exporting, onSelect: () => void exportAll('csv') },
+                { id: 'all-json', label: t("全部 JSON（最多 {p1} 行）", { p1: EXPORT_LIMIT }), disabled: exporting, onSelect: () => void exportAll('json') },
+                { id: 'all-sql', label: t("全部 SQL（最多 {p1} 行）", { p1: EXPORT_LIMIT }), disabled: exporting, onSelect: () => void exportAll('sql') },
+                { id: 'all-md', label: t("全部 Markdown（最多 {p1} 行）", { p1: EXPORT_LIMIT }), disabled: exporting, onSelect: () => void exportAll('md') },
               ],
             },
           ]
@@ -1975,8 +1976,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
     <div className="dshdb-qtab" onKeyDown={panelShortcuts}>
       <div className="dshdb-qbar">
         <SearchSelect
-          label="数据源"
-          title="控制台执行 SQL 的连接"
+          label={t("数据源")}
+          title={t("控制台执行 SQL 的连接")}
           className="dshdb-console-select"
           value={selectedId}
           onChange={(next) => {
@@ -1991,14 +1992,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           }}
           options={connections.map((item) => ({
             value: item.id,
-            label: `${item.name} · ${item.dialect}${item.readOnly ? ' · 只读' : ''}`,
+            label: t("{p1} · {p2}{p3}", { p1: item.name, p2: item.dialect, p3: item.readOnly ? t(" · 只读") : '' }),
           }))}
         />
         {connection === undefined ? null : isRedis ? (
           <select
             className="dshdb-select dshdb-select-inline dshdb-console-select"
-            aria-label="Redis 逻辑库"
-            title="控制台扫描键和执行命令所用的逻辑库"
+            aria-label={t("Redis 逻辑库")}
+            title={t("控制台扫描键和执行命令所用的逻辑库")}
             value={activeRedisDb}
             onChange={(event) => {
               invalidateRun()
@@ -2010,14 +2011,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
             {Array.from({ length: Math.max(1, redisDatabases ?? 16) }, (_, index) => (
               <option key={index} value={index}>
                 db{index}
-                {index === connection.redisDb ? '（默认）' : ''}
+                {index === connection.redisDb ? t("（默认）") : ''}
               </option>
             ))}
           </select>
         ) : (
           <SearchSelect
-            label="数据库"
-            title="控制台执行的默认数据库/Schema；选了它就不用给表名加库名前缀"
+            label={t("数据库")}
+            title={t("控制台执行的默认数据库/Schema；选了它就不用给表名加库名前缀")}
             className="dshdb-console-select"
             // An empty schema means "whatever the connection logs in as"; show
             // the default entry as the current choice instead of a blank trigger.
@@ -2033,7 +2034,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               void loadSchemaList(selectedId)
             }}
             options={[
-              { value: defaultSchema, label: `默认${defaultSchema === '' ? '' : `（${defaultSchema}）`}` },
+              { value: defaultSchema, label: t("默认{p1}", { p1: defaultSchema === '' ? '' : `（${defaultSchema}）` }) },
               ...(schema !== '' && schema !== defaultSchema && !schemas.some((item) => item.name === schema)
                 ? // A schema carried over from the tree shows before the list arrives,
                   // and keeps the picker honest if the server no longer reports it.
@@ -2043,7 +2044,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 .filter((item) => item.name !== defaultSchema)
                 .map((item) => ({
                   value: item.name,
-                  label: `${item.name}${item.system === true ? '（系统）' : ''}`,
+                  label: `${item.name}${item.system === true ? t("（系统）") : ''}`,
                 })),
             ]}
           />
@@ -2068,9 +2069,9 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
             <span className="dshdb-qfilter-label">MATCH</span>
             <input
               className="dshdb-input dshdb-qfilter-input dshdb-pattern-input"
-              aria-label="键模式"
-              title="服务器端 glob 匹配（* ? []），按 Enter 重新扫描"
-              placeholder="键模式，例如 shop:*"
+              aria-label={t("键模式")}
+              title={t("服务器端 glob 匹配（* ? []），按 Enter 重新扫描")}
+              placeholder={t("键模式，例如 shop:*")}
               value={pattern}
               spellCheck={false}
               onChange={(event) => setPattern(event.target.value)}
@@ -2083,8 +2084,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               <button
                 type="button"
                 className="dshdb-row-action"
-                title="清空键模式"
-                aria-label="清空键模式"
+                title={t("清空键模式")}
+                aria-label={t("清空键模式")}
                 onClick={() => {
                   setPattern('*')
                   scanCursorRef.current = '0'
@@ -2094,10 +2095,10 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 ×
               </button>
             )}
-            <label className="dshdb-qmeta" title="只列出设置了过期时间的键">
+            <label className="dshdb-qmeta" title={t("只列出设置了过期时间的键")}>
               <input
                 type="checkbox"
-                aria-label="只看有 TTL"
+                aria-label={t("只看有 TTL")}
                 checked={ttlOnly}
                 onChange={(event) => {
                   const next = event.target.checked
@@ -2105,13 +2106,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                   writeFlag(TTL_ONLY_KEY, next)
                 }}
               />
-              只看有 TTL
+              
+              {t("只看有 TTL")}
             </label>
             <input
               className="dshdb-input dshdb-qfilter-input"
-              aria-label="筛选键名"
-              title="在当前已加载的键里按子串筛选，不会重新扫描"
-              placeholder="筛选键名"
+              aria-label={t("筛选键名")}
+              title={t("在当前已加载的键里按子串筛选，不会重新扫描")}
+              placeholder={t("筛选键名")}
               value={keyFilter}
               onChange={(event) => setKeyFilter(event.target.value)}
               onKeyDown={(event) => {
@@ -2122,8 +2124,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               <button
                 type="button"
                 className="dshdb-row-action"
-                title="清空键名筛选"
-                aria-label="清空键名筛选"
+                title={t("清空键名筛选")}
+                aria-label={t("清空键名筛选")}
                 onClick={() => setKeyFilter('')}
               >
                 ×
@@ -2131,7 +2133,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
             )}
             <select
               className="dshdb-input dshdb-qfilter-input"
-              aria-label="键类型"
+              aria-label={t("键类型")}
               value={scanType}
               onChange={(event) => {
                 setScanType(event.target.value)
@@ -2139,7 +2141,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 void loadKeys(false, event.target.value)
               }}
             >
-              <option value="">全部类型</option>
+              <option value="">{t("全部类型")}</option>
               <option value="string">string</option>
               <option value="list">list</option>
               <option value="set">set</option>
@@ -2148,7 +2150,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               <option value="stream">stream</option>
             </select>
             <Button size="sm" onClick={() => void loadKeys(false)} loading={scanning}>
-              扫描
+              
+              {t("扫描")}
             </Button>
             <Button
               size="sm"
@@ -2162,31 +2165,33 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 scanQuery.pattern !== (pattern.trim() === '' ? '*' : pattern.trim()) ||
                 scanQuery.type !== scanType
               }
-              title={scan === null ? '先扫描一次' : '延续上一次扫描'}
+              title={scan === null ? t("先扫描一次") : t("延续上一次扫描")}
             >
-              继续
+              
+              {t("继续")}
             </Button>
             <span className="dshdb-qmeta">
               {scan === null
                 ? ''
                 : ttlOnly || keyFilter.trim() !== ''
-                  ? `${formatCount(visibleKeys.length)} / ${formatCount(scan.keys.length)} 个键`
-                  : `${formatCount(scan.keys.length)} 个键`}
+                  ? t("{p1} / {p2} 个键", { p1: formatCount(visibleKeys.length), p2: formatCount(scan.keys.length) })
+                  : t("{p1} 个键", { p1: formatCount(scan.keys.length) })}
               {scanMs === null ? '' : ` · ${formatMs(scanMs)}`}
-              {scan !== null && scan.cursor === '0' && scan.keys.length > 0 ? ' · 已全部加载' : ''}
+              {scan !== null && scan.cursor === '0' && scan.keys.length > 0 ? t(" · 已全部加载") : ''}
               {scan !== null && scan.cursor !== '0' && scanQuery !== null &&
               (scanQuery.pattern !== (pattern.trim() === '' ? '*' : pattern.trim()) || scanQuery.type !== scanType)
-                ? ' · 条件已改，点「扫描」重新开始'
+                ? t(" · 条件已改，点「扫描」重新开始")
                 : ''}
             </span>
             <Button
               size="sm"
               variant="ghost"
               disabled={visibleKeys.length === 0}
-              title="把当前列表里的键名按换行复制出来"
-              onClick={() => void copyText(visibleKeys.map((info) => info.key).join('\n')).then(noteCopied(`键名（${formatCount(visibleKeys.length)} 个）`))}
+              title={t("把当前列表里的键名按换行复制出来")}
+              onClick={() => void copyText(visibleKeys.map((info) => info.key).join('\n')).then(noteCopied(t("键名（{p1} 个）", { p1: formatCount(visibleKeys.length) })))}
             >
-              复制键名
+              
+              {t("复制键名")}
             </Button>
             {exportNote !== '' ? (
               <Tag tone="business" role="status">
@@ -2211,12 +2216,13 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                       retry()
                     }}
                   >
-                    重试
+                    
+                    {t("重试")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="复制错误信息"
+                    title={t("复制错误信息")}
                     onClick={() =>
                       void copyText(
                         valueError.detail === undefined
@@ -2225,7 +2231,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                     )
                   }
                 >
-                  复制
+                  
+                  {t("复制")}
                 </Button>
                 </>
               }
@@ -2239,10 +2246,10 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
             {scan === null || (visibleKeys.length === 0 && !ttlOnly && keyFilter.trim() === '') ? (
               scanning ? (
                 <div className="dshdb-empty">
-                  <Loading size={16} label="正在扫描键…" />
+                  <Loading size={16} label={t("正在扫描键…")} />
                 </div>
               ) : (
-                <EmptyState icon={<DatabaseIcon size={22} />} title="没有匹配的键" description={scanType === '' ? pattern : `${pattern} · 类型 ${scanType}`} />
+                <EmptyState icon={<DatabaseIcon size={22} />} title={t("没有匹配的键")} description={scanType === '' ? pattern : t("{p1} · 类型 {p2}", { p1: pattern, p2: scanType })} />
               )
             ) : (
               <KeyGrid
@@ -2250,12 +2257,12 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 selectedKey={selectedKey}
                 emptyText={
                   keyFilter.trim() !== ''
-                    ? '没有包含这个关键字的键'
+                    ? t("没有包含这个关键字的键")
                     : ttlOnly
-                      ? '没有带过期时间的键'
+                      ? t("没有带过期时间的键")
                       : pattern.trim() === '' && scanType === ''
-                        ? '这个库还没有键'
-                        : '没有匹配的键'
+                        ? t("这个库还没有键")
+                        : t("没有匹配的键")
                 }
                 onSelect={pickKey}
               />
@@ -2267,11 +2274,11 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           ) : null}
 
           <div className="dshdb-qfilter">
-            <span className="dshdb-qfilter-label">命令</span>
+            <span className="dshdb-qfilter-label">{t("命令")}</span>
             <input
               className="dshdb-input dshdb-qfilter-input dshdb-command-input"
-              placeholder="例如 GET shop:customer:42"
-                  aria-label="Redis 命令"
+              placeholder={t("例如 GET shop:customer:42")}
+                  aria-label={t("Redis 命令")}
               value={command}
               spellCheck={false}
               onChange={(event) => {
@@ -2327,7 +2334,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               disabled={command === ''}
               title={`清空命令框（${shortcutLabel('redis.clear')}）`}
             >
-              清空
+              
+              {t("清空")}
             </Button>
             <Button
               size="sm"
@@ -2337,10 +2345,12 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               onClick={() => setHistoryOpen((open) => !open)}
               disabled={history.length === 0}
             >
-              历史
+              
+              {t("历史")}
             </Button>
             <Button size="sm" variant="primary" onClick={() => void runCommand()} loading={commandRunning}>
-              执行
+              
+              {t("执行")}
             </Button>
           </div>
 
@@ -2351,7 +2361,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               </pre>
               <div className="dshdb-qmeta" style={{ marginTop: 4 }}>
                 {formatMs(commandResult.elapsedMs)}
-                {commandResult.readOnly ? '' : ' · 写命令'}
+                {commandResult.readOnly ? '' : t(" · 写命令")}
                 <Button
                   size="sm"
                   variant="ghost"
@@ -2360,9 +2370,9 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                       if (ok) resultFlash.flash(true)
                     })
                   }}
-                  title={resultFlash.copied ? '已复制这条命令的结果' : '复制这条命令的结果'}
+                  title={resultFlash.copied ? t("已复制这条命令的结果") : t("复制这条命令的结果")}
                 >
-                  {resultFlash.copied ? '已复制' : '复制结果'}
+                  {resultFlash.copied ? t("已复制") : t("复制结果")}
                 </Button>
               </div>
             </>
@@ -2374,8 +2384,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           <span className="dshdb-complete-anchor" ref={completionAnchor}>
             <textarea
               className="dshdb-input dshdb-console-input"
-              placeholder={`输入 SQL，${shortcutLabel('console.run')} 执行（有选中内容时只执行选中部分），${shortcutLabel('console.complete')} 补全表名和列名（\`表.\` 后补全列名），${shortcutLabel('console.save')} 存成 .sql，${shortcutLabel('console.explain')} 查看执行计划，${shortcutLabel('console.clear')} 清空编辑器，${shortcutLabel('console.comment')} 注释，${shortcutLabel('console.runCaret')} 执行光标所在的语句，${shortcutLabel('console.format')} 格式化，${shortcutLabel('console.historyOlder')} / ${shortcutLabel('console.historyNewer')} 切换历史（可在设置里改）`}
-                  aria-label="SQL 编辑器"
+              placeholder={t("输入 SQL，{p1} 执行（有选中内容时只执行选中部分），{p2} 补全表名和列名（`表.` 后补全列名），{p3} 存成 .sql，{p4} 查看执行计划，{p5} 清空编辑器，{p6} 注释，{p7} 执行光标所在的语句，{p8} 格式化，{p9} / {p10} 切换历史（可在设置里改）", { p1: shortcutLabel('console.run'), p2: shortcutLabel('console.complete'), p3: shortcutLabel('console.save'), p4: shortcutLabel('console.explain'), p5: shortcutLabel('console.clear'), p6: shortcutLabel('console.comment'), p7: shortcutLabel('console.runCaret'), p8: shortcutLabel('console.format'), p9: shortcutLabel('console.historyOlder'), p10: shortcutLabel('console.historyNewer') })}
+                  aria-label={t("SQL 编辑器")}
               ref={inputRef}
               aria-controls={suggestions === null ? undefined : `${completeId}-list`}
               aria-activedescendant={
@@ -2484,9 +2494,9 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               }}
             />
             {suggestions !== null ? (
-              <div className="dshdb-complete" id={`${completeId}-list`} role="listbox" aria-label="补全候选">
+              <div className="dshdb-complete" id={`${completeId}-list`} role="listbox" aria-label={t("补全候选")}>
                 {suggestionItems.length === 0 ? (
-                  <span className="dshdb-complete-empty">没有匹配的候选</span>
+                  <span className="dshdb-complete-empty">{t("没有匹配的候选")}</span>
                 ) : (
                   suggestionItems.map((item, index) => (
                     <button
@@ -2508,18 +2518,18 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                         ) : null}
                         <span className="dshdb-complete-kind">
                           {item.kind === 'column'
-                            ? '列'
+                            ? t("列")
                             : item.kind === 'table'
-                              ? '表'
+                              ? t("表")
                               : item.kind === 'schema'
-                                ? '库'
+                                ? t("库")
                                 : item.kind === 'function'
-                                  ? '函数'
+                                  ? t("函数")
                                   : item.kind === 'alias'
-                                    ? '别名'
+                                    ? t("别名")
                                     : item.kind === 'snippet'
-                                      ? '片段'
-                                      : '关键字'}
+                                      ? t("片段")
+                                      : t("关键字")}
                         </span>
                       </span>
                     </button>
@@ -2556,8 +2566,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                   size="sm"
                   variant="ghost"
                   icon={<MoreIcon size={13} />}
-                  aria-label="更多操作"
-                  title="更多操作"
+                  aria-label={t("更多操作")}
+                  title={t("更多操作")}
                   aria-expanded={overflowOpen || (exportHidden && exportOpen)}
                   onClick={() => {
                     setOverflowOpen((open) => !open)
@@ -2594,7 +2604,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               type="file"
               accept=".sql,.txt,text/plain"
               hidden
-              aria-label="导入 SQL 文件"
+              aria-label={t("导入 SQL 文件")}
               onChange={(event) => {
                 const file = event.target.files?.[0]
                 event.target.value = ''
@@ -2604,7 +2614,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
             {scriptResults.length > 1 ? (
               <select
                 className="dshdb-input dshdb-console-select"
-                aria-label="语句结果"
+                aria-label={t("语句结果")}
                 value={scriptIndex}
                 onChange={(event) => {
                   const index = Number(event.target.value)
@@ -2619,24 +2629,26 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               >
                 {scriptResults.map((item, index) => (
                   <option key={index} value={index}>
-                    第 {index + 1} 条 · {formatCount(item.rows.length)} 行 · {formatMs(item.elapsedMs)}
+                    
+                    {t("第 {p1} 条 · {p2} 行 · {p3}", { p1: index + 1, p2: formatCount(item.rows.length), p3: formatMs(item.elapsedMs) })}
                   </option>
                 ))}
               </select>
             ) : null}
             <span className="dshdb-qbar-spacer" />
-            {selectedRows.size > 0 ? <Tag tone="business">已选 {selectedRows.size} 行</Tag> : null}
+            {selectedRows.size > 0 ? <Tag tone="business">{t("已选 {p1} 行", { p1: selectedRows.size })}</Tag> : null}
             {exportNote !== '' ? <Tag tone="business" role="status">{exportNote}</Tag> : null}
             {exporting ? (
               <button
                 type="button"
                 className="dshdb-pager-btn"
-                title="停止导出，已取到的行不会写入文件"
+                title={t("停止导出，已取到的行不会写入文件")}
                 onClick={() => {
                   exportCancelled.current = true
                 }}
               >
-                取消
+                
+                {t("取消")}
               </button>
             ) : null}
             {multiProgress !== null ? (
@@ -2647,18 +2659,20 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               />
             ) : null}
             {multiNote !== '' ? <Tag tone="business">{multiNote}</Tag> : null}
-            {selectedRun ? <span className="dshdb-qmeta">已执行选中内容</span> : null}
-            {tx === 'open' ? <Tag tone="warn">事务进行中</Tag> : null}
+            {selectedRun ? <span className="dshdb-qmeta">{t("已执行选中内容")}</span> : null}
+            {tx === 'open' ? <Tag tone="warn">{t("事务进行中")}</Tag> : null}
             {txNote !== '' ? <Tag tone="business">{txNote}</Tag> : null}
-            {base !== '' && !allRows ? <span className="dshdb-qmeta">可分页查询</span> : null}
+            {base !== '' && !allRows ? <span className="dshdb-qmeta">{t("可分页查询")}</span> : null}
             {pageFallback ? (
-              <Tag tone="warn" title="这一页已经超出结果范围（可能有人删了数据或条件刚变过）">
-                这一页没有数据，已回到第一页
+              <Tag tone="warn" title={t("这一页已经超出结果范围（可能有人删了数据或条件刚变过）")}>
+                
+                {t("这一页没有数据，已回到第一页")}
               </Tag>
             ) : null}
             {result !== null && result.truncated ? (
-              <Tag tone="warn" title="还有更多行没有取回：调大行数上限，或用导出的「全部」">
-                结果已截断，仅取回 {formatCount(rows.length)} 行
+              <Tag tone="warn" title={t("还有更多行没有取回：调大行数上限，或用导出的「全部」")}>
+                
+                {t("结果已截断，仅取回 {p1} 行", { p1: formatCount(rows.length) })}
               </Tag>
             ) : null}
           </div>
@@ -2685,20 +2699,22 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                       variant="ghost"
                       onClick={() => retryLast()}
                     >
-                      重试
+                      
+                      {t("重试")}
                     </Button>
                   ) : null}
                 <Button
                   size="sm"
                   variant="ghost"
-                  title="复制错误信息"
+                  title={t("复制错误信息")}
                   onClick={() => {
                     void copyText(
                       failure.detail === undefined ? failure.message : `${failure.message}\n${failure.detail}`,
                     )
                   }}
                 >
-                  复制
+                  
+                  {t("复制")}
                 </Button>
                 </>
               }
@@ -2712,12 +2728,12 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
 
           {result !== null && rows.length > 0 ? (
             planText !== null ? (
-              <pre className="dshdb-plan-text" aria-label="执行计划文本">
+              <pre className="dshdb-plan-text" aria-label={t("执行计划文本")}>
                 {planText}
               </pre>
             ) : (
               <DataGrid
-                label="查询结果"
+                label={t("查询结果")}
                 columns={shownColumns}
                 rows={shownRows}
                 offset={offset}
@@ -2737,8 +2753,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 onToggleAllRows={toggleAllRows}
                 emptyText={
                   rowFilter.trim() !== "" && visibleRows.length > 0 && filteredRows.length === 0
-                    ? "当前页没有匹配筛选条件的行"
-                    : "这条语句没有返回任何行"
+                    ? t("当前页没有匹配筛选条件的行")
+                    : t("这条语句没有返回任何行")
                 }
               />
             )
@@ -2747,14 +2763,14 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
               {result === null ? (
                 <EmptyState
                   icon={<TerminalIcon size={22} />}
-                  title="等待执行"
-                  description="上面的语句会在当前数据源上运行，结果按页展示。"
+                  title={t("等待执行")}
+                  description={t("上面的语句会在当前数据源上运行，结果按页展示。")}
                 />
               ) : (
                 <EmptyState
                   icon={<TerminalIcon size={22} />}
-                  title={typeof result.updateCount === 'number' ? '影响行数' : '没有返回行'}
-                  description={typeof result.updateCount === 'number' ? `${formatCount(result.updateCount)} 行受影响` : result.sql}
+                  title={typeof result.updateCount === 'number' ? t("影响行数") : t("没有返回行")}
+                  description={typeof result.updateCount === 'number' ? t("{p1} 行受影响", { p1: formatCount(result.updateCount) }) : result.sql}
                 />
               )}
             </div>
@@ -2763,26 +2779,26 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
           {result !== null && rows.length > 0 ? (
             plan === null ? (
               <div className="dshdb-pager">
-                {running ? <Tag tone="business">查询中</Tag> : null}
+                {running ? <Tag tone="business">{t("查询中")}</Tag> : null}
                 <span className="dshdb-pager-sql" title={result.sql}>
                   {result.sql}
                 </span>
                 <button
                   type="button"
                   className="dshdb-pager-btn"
-                  title="复制实际执行的 SQL"
-                  aria-label="复制实际执行的 SQL"
+                  title={t("复制实际执行的 SQL")}
+                  aria-label={t("复制实际执行的 SQL")}
                   onClick={() => void copyText(result.sql)}
                 >
                   <CopyIcon size={12} />
                 </button>
                 <span className="dshdb-pager-spacer" />
-                <span className="dshdb-pager-filter" title={`按任意列在网格里显示的文字过滤当前页（${shortcutLabel('result.filter')} 聚焦，Esc 清空）`}>
+                <span className="dshdb-pager-filter" title={t("按任意列在网格里显示的文字过滤当前页（{p1} 聚焦，Esc 清空）", { p1: shortcutLabel('result.filter') })}>
                   <input
                     ref={filterRef}
                     className="dshdb-input dshdb-qfilter-input"
-                    aria-label="筛选结果"
-                    placeholder="筛选结果"
+                    aria-label={t("筛选结果")}
+                    placeholder={t("筛选结果")}
                     value={rowFilter}
                     disabled={running}
                     onChange={(event) => setRowFilter(event.target.value)}
@@ -2796,8 +2812,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                     <button
                       type="button"
                       className="dshdb-row-action"
-                      title="清空筛选"
-                      aria-label="清空筛选"
+                      title={t("清空筛选")}
+                      aria-label={t("清空筛选")}
                       onClick={() => setRowFilter('')}
                     >
                       ×
@@ -2806,18 +2822,18 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 </span>
                 {rowFilter.trim() !== '' ? (
                   <span className="dshdb-qmeta">
-                    {formatCount(filteredRows.length)} / {formatCount(visibleRows.length)} 行
+                    {formatCount(filteredRows.length)} / {formatCount(visibleRows.length)}  {t("行")}
                   </span>
                 ) : null}
                 <PagerButton
                   label="|◀"
-                  title="第一页"
+                  title={t("第一页")}
                   onClick={() => goPage(0)}
                   disabled={!hasPrevious || running || allRows}
                 />
                 <PagerButton
                   label="◀"
-                  title="上一页"
+                  title={t("上一页")}
                   onClick={() => goPage(Math.max(page - 1, 0))}
                   disabled={!hasPrevious || running || allRows}
                 />
@@ -2830,8 +2846,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                     type="number"
                     min={1}
                     inputMode="numeric"
-                    aria-label="页码"
-                    title="输入页码后回车跳到该页"
+                    aria-label={t("页码")}
+                    title={t("输入页码后回车跳到该页")}
                     value={pageDraft}
                     disabled={running || allRows}
                     onChange={(event) => setPageDraft(event.target.value)}
@@ -2846,7 +2862,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 </span>
                 <select
                   className="dshdb-select dshdb-select-inline dshdb-pager-size"
-                  aria-label="每页行数"
+                  aria-label={t("每页行数")}
                   value={String(pageSize)}
                   disabled={running}
                   onChange={(event) => {
@@ -2861,21 +2877,22 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                       {formatCount(size)}
                     </option>
                   ))}
-                  <option value={ALL_PAGE_SIZE} title={`一次取回全部结果（最多 ${formatCount(ALL_ROWS)} 行）`}>
-                    全部
+                  <option value={ALL_PAGE_SIZE} title={t("一次取回全部结果（最多 {p1} 行）", { p1: formatCount(ALL_ROWS) })}>
+                    
+                    {t("全部")}
                   </option>
                 </select>
-                {allRows ? <span className="dshdb-qmeta">上限 {formatCount(ALL_ROWS)} 行</span> : null}
+                {allRows ? <span className="dshdb-qmeta">{t("上限 {p1} 行", { p1: formatCount(ALL_ROWS) })}</span> : null}
                 <PagerButton
                   label="▶"
-                  title="下一页"
+                  title={t("下一页")}
                   onClick={() => goPage(page + 1)}
                   disabled={!hasNext || running || allRows}
                 />
               </div>
             ) : (
               <div className="dshdb-pager">
-                <Tag tone="business">执行计划</Tag>
+                <Tag tone="business">{t("执行计划")}</Tag>
                 <span className="dshdb-pager-sql" title={plan.statements.join('\n')}>
                   {plan.statements[plan.statements.length - 1] ?? result.sql}
                 </span>
@@ -2884,12 +2901,13 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                   size="sm"
                   variant="ghost"
                   disabled={planCopyText === null}
-                  title={planText === null ? '把表格形式的计划复制成制表符分隔的文本' : '复制计划文本'}
+                  title={planText === null ? t("把表格形式的计划复制成制表符分隔的文本") : t("复制计划文本")}
                   onClick={() => {
                     if (planCopyText !== null) void copyText(planCopyText)
                   }}
                 >
-                  复制计划
+                  
+                  {t("复制计划")}
                 </Button>
                 <Button
                   size="sm"
@@ -2900,7 +2918,8 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                     resultBeforePlan.current = null
                   }}
                 >
-                  关闭计划
+                  
+                  {t("关闭计划")}
                 </Button>
               </div>
             )
@@ -2923,9 +2942,10 @@ export function ConsoleTab(props: ConsoleTabProps): ReactElement {
 /** The chip text of a console tab. */
 export function ConsoleTabTitle(): ReactElement {
   return (
-    <span className="dshdb-tabtitle" title="查询控制台">
+    <span className="dshdb-tabtitle" title={t("查询控制台")}>
       <TerminalIcon size={12} />
-      控制台
+      
+      {t("控制台")}
     </span>
   )
 }

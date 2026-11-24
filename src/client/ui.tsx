@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import {
   forwardRef,
   useCallback,
@@ -228,7 +229,7 @@ export function SearchSelect({
           />
           <div className="dshdb-search-list" role="listbox" aria-label={label}>
             {shown.length === 0 ? (
-              <div className="dshdb-picker-empty">没有匹配项</div>
+              <div className="dshdb-picker-empty">{t("没有匹配项")}</div>
             ) : (
               shown.map((option, index) => (
                 <button
@@ -440,7 +441,7 @@ export function Banner({
       </span>
       <div className="dshdb-banner-text">{children}</div>
       {actions ? <span className="dshdb-banner-actions">{actions}</span> : null}
-      {onClose ? <IconButton label="关闭" size="sm" variant="ghost" icon={<CloseIcon size={12} />} onClick={onClose} /> : null}
+      {onClose ? <IconButton label={t("关闭")} size="sm" variant="ghost" icon={<CloseIcon size={12} />} onClick={onClose} /> : null}
     </div>
   )
 }
@@ -597,7 +598,7 @@ export function Modal({
         <header className="dshdb-modal-head">
           <div className="dshdb-modal-title">{title}</div>
           <IconButton
-            label="关闭"
+            label={t("关闭")}
             size="sm"
             variant="ghost"
             icon={<CloseIcon size={13} />}
@@ -639,14 +640,15 @@ export function ConfirmDialog({
         <>
           <div className="dshdb-modal-foot-spacer" />
           <Button onClick={onCancel} disabled={busy}>
-            取消
+            
+            {t("取消")}
           </Button>
           <Button
             variant={request?.danger ? 'danger' : 'primary'}
             onClick={onConfirm}
             loading={busy}
           >
-            {request?.confirmLabel ?? '确定'}
+            {request?.confirmLabel ?? t("确定")}
           </Button>
         </>
       }

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { memo, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 import type { ObjectKind, SchemaObject, TableDescription } from '../../shared/types'
 import { objectKindLabel } from '../format'
@@ -98,7 +99,7 @@ export function DetailFolder({
         onClick={onSelect}
         onDoubleClick={onToggle}
       >
-        <RowToggle open={open} title={open ? `收起${label}` : `展开${label}`} onToggle={onToggle} />
+        <RowToggle open={open} title={open ? t("收起{p1}", { p1: label }) : t("展开{p1}", { p1: label })} onToggle={onToggle} />
         <span className="dshdb-row-icon">{icon}</span>
         <span className="dshdb-row-label">{label}</span>
         <span className="dshdb-row-meta">{count}</span>
@@ -209,7 +210,7 @@ export const ObjectRow = memo(function ObjectRow({
         {isRelation ? (
           <RowToggle
             open={open}
-            title={open ? '收起结构' : '展开结构'}
+            title={open ? t("收起结构") : t("展开结构")}
             onToggle={() => {
               onSelect(connectionId, schema, object)
               onToggleKey(key)
@@ -229,19 +230,20 @@ export const ObjectRow = memo(function ObjectRow({
         <div role="group">
           {loading && description === undefined ? (
             <div className="dshdb-muted" style={{ padding: '4px 6px 4px 52px' }}>
-              <Loading bare label="正在读取结构…" />
+              <Loading bare label={t("正在读取结构…")} />
             </div>
           ) : null}
           {!loading && description === undefined ? (
             <div className="dshdb-muted" style={{ padding: '4px 6px 4px 52px' }}>
-              未连接数据源，连接后可查看结构
+              
+              {t("未连接数据源，连接后可查看结构")}
             </div>
           ) : null}
           {description !== undefined ? (
             <>
               <DetailFolder
                 level={5}
-                label="列"
+                label={t("列")}
                 icon={<ColumnIcon size={13} />}
                 count={description.columns.length}
                 depth={DEPTH_FOUR}
@@ -265,7 +267,7 @@ export const ObjectRow = memo(function ObjectRow({
               {keys.length > 0 ? (
                 <DetailFolder
                   level={5}
-                  label="键"
+                  label={t("键")}
                   icon={<KeyIcon size={13} />}
                   count={keys.length}
                   depth={DEPTH_FOUR}
@@ -279,7 +281,7 @@ export const ObjectRow = memo(function ObjectRow({
                       <span className="dshdb-row-icon">
                         <KeyIcon size={13} />
                       </span>
-                      <span className="dshdb-row-label">{index.primary ? '主键' : index.name}</span>
+                      <span className="dshdb-row-label">{index.primary ? t("主键") : index.name}</span>
                       <span className="dshdb-row-meta">{index.columns.join(', ')}</span>
                     </div>
                   ))}
@@ -289,7 +291,7 @@ export const ObjectRow = memo(function ObjectRow({
               {indexes.length > 0 ? (
                 <DetailFolder
                   level={5}
-                  label="索引"
+                  label={t("索引")}
                   icon={<IndexIcon size={13} />}
                   count={indexes.length}
                   depth={DEPTH_FOUR}

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { moveId } from '../dragorder'
 import {
   useCallback,
@@ -154,7 +155,7 @@ export function DataView(props: DataViewProps): ReactElement {
       : detail.comment ??
         objects[`${selectedId}:${detail.schema}`]?.find((object) => object.name === detail.table)?.comment
   /** What the tree filter searches, for the placeholder and the aria label. */
-  const treeFilterLabel = selected?.dialect === 'redis' ? '键' : '库表'
+  const treeFilterLabel = selected?.dialect === 'redis' ? t("键") : t("库表")
 
   const handleRowDragStart = (event: DragEvent<HTMLElement>, id: string): void => {
     if (props.onReorderConnections === undefined) return
@@ -278,21 +279,21 @@ export function DataView(props: DataViewProps): ReactElement {
       const items = [
         ...(isRelation
           ? [
-              { label: '打开数据', run: () => props.onOpenTable(connectionId, schema, object) },
-              { label: '在控制台查询', run: () => props.onOpenConsole(connectionId, schema, object.name) },
+              { label: t("打开数据"), run: () => props.onOpenTable(connectionId, schema, object) },
+              { label: t("在控制台查询"), run: () => props.onOpenConsole(connectionId, schema, object.name) },
               {
-                label: '复制查询语句',
+                label: t("复制查询语句"),
                 // Same statement the console opens with; keeping it copyable
                 // saves a round trip through the other tab.
                 run: () => void copyText(tableSelectSql(props.connections.find((item) => item.id === connectionId)?.dialect ?? 'mysql', schema, object.name, '', '', 500)),
               },
             ]
           : []),
-        { label: '查看 DDL', run: () => props.onShowDdl(connectionId, schema, object.name, object.kind) },
-        { label: '复制名称', run: () => void copyText(object.name) },
-        { label: '复制限定名', run: () => void copyText(`${schema}.${object.name}`) },
+        { label: t("查看 DDL"), run: () => props.onShowDdl(connectionId, schema, object.name, object.kind) },
+        { label: t("复制名称"), run: () => void copyText(object.name) },
+        { label: t("复制限定名"), run: () => void copyText(`${schema}.${object.name}`) },
         {
-          label: '只看这个表',
+          label: t("只看这个表"),
           run: () => {
             setFilter(`${schema}.${object.name}`)
             setTimeout(focusTreeFilter, 0)
@@ -314,7 +315,7 @@ export function DataView(props: DataViewProps): ReactElement {
       )
       if (read === undefined || save === undefined || listed.length === 0) return
       void (async (): Promise<void> => {
-        const parts: string[] = [`-- ${schemaName} 的建表语句`, '']
+        const parts: string[] = [t("-- {p1} 的建表语句", { p1: schemaName }), '']
         for (const object of listed) {
           const kind = object.kind === 'view' ? 'view' : 'table'
           const ddl = await read(connectionId, schemaName, object.name, kind)
@@ -332,10 +333,10 @@ export function DataView(props: DataViewProps): ReactElement {
     (event: React.MouseEvent<HTMLButtonElement>, connectionId: string, schemaName: string): void => {
       event.preventDefault()
       const items = [
-        { label: '复制库名', run: () => void copyText(schemaName) },
-        { label: '导出这个库的建表语句', run: () => exportSchemaScript(connectionId, schemaName) },
+        { label: t("复制库名"), run: () => void copyText(schemaName) },
+        { label: t("导出这个库的建表语句"), run: () => exportSchemaScript(connectionId, schemaName) },
         {
-          label: '只看这个库',
+          label: t("只看这个库"),
           run: () => {
             setFilter(`${schemaName}.`)
             // Put the caret in the filter box so the prefix can be extended instead of retyped.
@@ -352,13 +353,13 @@ export function DataView(props: DataViewProps): ReactElement {
     (event: React.MouseEvent<HTMLButtonElement>, connection: ClientConnection): void => {
       event.preventDefault()
       const items = [
-        { label: '复制连接名', run: () => void copyText(connection.name) },
-        { label: '复制连接ID', run: () => void copyText(connection.id) },
-        { label: '复制地址', run: () => void copyText(`${connection.host}:${connection.port}`) },
+        { label: t("复制连接名"), run: () => void copyText(connection.name) },
+        { label: t("复制连接ID"), run: () => void copyText(connection.id) },
+        { label: t("复制地址"), run: () => void copyText(`${connection.host}:${connection.port}`) },
         ...(props.onOpenConsoleTab === undefined
           ? []
-          : [{ label: '打开控制台', run: () => props.onOpenConsoleTab?.(connection.id) }]),
-        { label: '重新连接', run: () => props.onConnect(connection.id) },
+          : [{ label: t("打开控制台"), run: () => props.onOpenConsoleTab?.(connection.id) }]),
+        { label: t("重新连接"), run: () => props.onConnect(connection.id) },
       ]
       setConnectionMenu({ ...placeMenu(event.clientX, event.clientY, items), items })
     },
@@ -931,12 +932,12 @@ export function DataView(props: DataViewProps): ReactElement {
                 onBlur={(event) => {
                   if (event.currentTarget.value === '') setFilterOpen(false)
                 }}
-                placeholder={`筛选${treeFilterLabel}…`}
-                aria-label={`筛选${treeFilterLabel}`}
+                placeholder={t("筛选{p1}…", { p1: treeFilterLabel })}
+                aria-label={t("筛选{p1}", { p1: treeFilterLabel })}
                 title={
                   selected?.dialect === 'redis'
-                    ? '输入键名片段筛选'
-                    : '输入名称或注释片段筛选；也可以写 库.表'
+                    ? t("输入键名片段筛选")
+                    : t("输入名称或注释片段筛选；也可以写 库.表")
                 }
                 autoFocus
               />
@@ -944,8 +945,8 @@ export function DataView(props: DataViewProps): ReactElement {
                 <button
                   type="button"
                   className="dshdb-row-action"
-                  title="清空筛选"
-                  aria-label="清空筛选"
+                  title={t("清空筛选")}
+                  aria-label={t("清空筛选")}
                   onClick={() => {
                     setFilter('')
                     setSettledFilter('')
@@ -960,34 +961,35 @@ export function DataView(props: DataViewProps): ReactElement {
               ) : null}
             </div>
           ) : null}
-          {loadingDetail ? <Loading label={props.redisDetailLoading ? '读取键值' : '读取结构'} /> : null}
+          {loadingDetail ? <Loading label={props.redisDetailLoading ? t("读取键值") : t("读取结构")} /> : null}
         </div>
       ) : null}
 
       {connections.length === 0 ? (
         <EmptyState
           icon={<DatabaseIcon size={28} />}
-          title="还没有数据源"
-          description="用工具栏的「新增」按钮添加 MySQL、Oracle、达梦、OceanBase 或 Redis 连接。连接一次之后，即使离线也能浏览缓存的库表结构。"
+          title={t("还没有数据源")}
+          description={t("用工具栏的「新增」按钮添加 MySQL、Oracle、达梦、OceanBase 或 Redis 连接。连接一次之后，即使离线也能浏览缓存的库表结构。")}
           actions={
             <Button variant="primary" icon={<PlusIcon size={13} />} onClick={props.onAddConnection}>
-              新建连接
+              
+              {t("新建连接")}
             </Button>
           }
         />
       ) : (
         <Panel className="dshdb-grow" bodyClassName="dshdb-panel-body-pad">
           {filterSummary !== null && filterSummary.connections === 0 ? (
-            <span className="dshdb-filter-empty">没有匹配的对象</span>
+            <span className="dshdb-filter-empty">{t("没有匹配的对象")}</span>
           ) : null}
           {filterSummary !== null && filterSummary.objects > 0 ? (
-            <span className="dshdb-filter-empty">{filterSummary.objects} 个对象匹配</span>
+            <span className="dshdb-filter-empty">{t("{p1} 个对象匹配", { p1: filterSummary.objects })}</span>
           ) : null}
           <div
             ref={containerRef}
             className="dshdb-tree dshdb-scroll-thin"
             role="tree"
-            aria-label="数据源"
+            aria-label={t("数据源")}
             tabIndex={0}
             aria-activedescendant={activeVisible && activeRow?.navigable === true ? rowDomId(activeIndex) : undefined}
             onKeyDown={handleTreeKey}
@@ -1067,11 +1069,12 @@ export function DataView(props: DataViewProps): ReactElement {
                 <Button
                   size="sm"
                   variant="ghost"
-                  title="按逗号复制这张表的所有列名"
-                  aria-label="复制列名"
+                  title={t("按逗号复制这张表的所有列名")}
+                  aria-label={t("复制列名")}
                   onClick={() => void copyText(detail.columns.map((column) => column.name).join(', '))}
                 >
-                  复制列名
+                  
+                  {t("复制列名")}
                 </Button>
               ) : null}
               {detail.kind === 'table' || detail.kind === 'view' ? (
@@ -1079,15 +1082,16 @@ export function DataView(props: DataViewProps): ReactElement {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="复制一条把列名写全的 SELECT"
-                    aria-label="复制查询语句"
+                    title={t("复制一条把列名写全的 SELECT")}
+                    aria-label={t("复制查询语句")}
                     onClick={() => {
                       const connection = props.connections.find((item) => item.id === selectedId)
                       if (connection === undefined) return
                       void copyText(selectColumnsSql(connection.dialect, detail.schema, detail.table, detail.columns))
                     }}
                   >
-                    复制查询
+                    
+                    {t("复制查询")}
                   </Button>
                   <Button
                     size="sm"
@@ -1105,8 +1109,8 @@ export function DataView(props: DataViewProps): ReactElement {
           {detail.columns.length === 0 && (detail.ddl === undefined || detail.ddl === '') ? (
             <div className="dshdb-muted" style={{ padding: '4px 0' }}>
               {detail.kind === 'table' || detail.kind === 'view'
-                ? '没有读取到列结构。'
-                : `未读取到${objectKindLabel(detail.kind)}定义，请在 SQL 控制台查看。`}
+                ? t("没有读取到列结构。")
+                : t("未读取到{p1}定义，请在 SQL 控制台查看。", { p1: objectKindLabel(detail.kind) })}
             </div>
           ) : null}
           {detail.columns.length > 0 ? (
@@ -1114,11 +1118,11 @@ export function DataView(props: DataViewProps): ReactElement {
               <table className="dshdb-grid">
                 <thead>
                   <tr>
-                    <th>列</th>
-                    <th>类型</th>
-                    <th>可空</th>
-                    <th>默认值</th>
-                    <th>注释</th>
+                    <th>{t("列")}</th>
+                    <th>{t("类型")}</th>
+                    <th>{t("可空")}</th>
+                    <th>{t("默认值")}</th>
+                    <th>{t("注释")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1129,7 +1133,7 @@ export function DataView(props: DataViewProps): ReactElement {
                         {column.primaryKey ? <span className="dshdb-tag" style={{ marginLeft: 6 }}>PK</span> : null}
                       </td>
                       <td title={column.typeName}>{column.typeName}</td>
-                      <td>{column.nullable === false ? '否' : '是'}</td>
+                      <td>{column.nullable === false ? t("否") : t("是")}</td>
                       <td title={column.defaultValue ?? ''}>{column.defaultValue ?? '—'}</td>
                       <td title={column.comment ?? ''}>{column.comment ?? ''}</td>
                     </tr>
@@ -1142,7 +1146,7 @@ export function DataView(props: DataViewProps): ReactElement {
             <div style={{ marginTop: detail.columns.length > 0 ? 10 : 0 }}>
               <pre className="dshdb-ddl" style={{ maxHeight: 280 }}>{detail.ddl}</pre>
               <div className="dshdb-muted" style={{ marginTop: 4 }}>
-                {detail.ddlSource === 'generated' ? '根据列结构生成的 DDL' : '来自服务器的定义'}
+                {detail.ddlSource === 'generated' ? t("根据列结构生成的 DDL") : t("来自服务器的定义")}
                 {detail.ddlWarnings !== undefined && detail.ddlWarnings.length > 0
                   ? `；${detail.ddlWarnings.join('；')}`
                   : ''}
@@ -1154,7 +1158,7 @@ export function DataView(props: DataViewProps): ReactElement {
               {detail.indexes.map((index) => (
                 <span key={index.name} style={{ display: 'contents' }}>
                   <span className="dshdb-kv-key">
-                    {index.primary ? '主键' : index.unique ? '唯一索引' : '索引'} {index.name}
+                    {index.primary ? t("主键") : index.unique ? t("唯一索引") : t("索引")} {index.name}
                   </span>
                   <span className="dshdb-kv-val dshdb-mono">{index.columns.join(', ')}</span>
                 </span>
@@ -1167,8 +1171,8 @@ export function DataView(props: DataViewProps): ReactElement {
       {!detail && !props.redisDetail && !detailLoading && !props.redisDetailLoading && connections.length > 0 ? (
         <div className="dshdb-muted" style={{ padding: '0 2px' }}>
           {selected?.dialect === 'redis'
-            ? '展开 Redis 数据源和逻辑库，选择键可查看值、TTL 与长度；行尾按钮可选择显示的数据库。'
-            : '展开数据源，选择表或视图可查看列、索引等结构信息；选择函数、存储过程、触发器可查看定义；行尾按钮可选择显示的架构。'}
+            ? t("展开 Redis 数据源和逻辑库，选择键可查看值、TTL 与长度；行尾按钮可选择显示的数据库。")
+            : t("展开数据源，选择表或视图可查看列、索引等结构信息；选择函数、存储过程、触发器可查看定义；行尾按钮可选择显示的架构。")}
         </div>
       ) : null}
 

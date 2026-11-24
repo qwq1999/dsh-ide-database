@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * One stored Redis value: the metadata line (type / TTL / length) plus the
  * tabulated payload. Shared by the console and the data tree so both present a
@@ -54,14 +55,14 @@ export const RedisValuePanel = memo(function RedisValuePanel({
       <div className="dshdb-redis-meta">
         <Tag>{value.type}</Tag>
         <span className="dshdb-muted">{redisTtlLabel(value.ttl)}</span>
-        {value.size === undefined ? null : <span className="dshdb-muted">{formatCount(value.size)} 条</span>}
-        {value.truncated ? <Tag tone="warn">已截断</Tag> : null}
+        {value.size === undefined ? null : <span className="dshdb-muted">{t("{p1} 条", { p1: formatCount(value.size) })}</span>}
+        {value.truncated ? <Tag tone="warn">{t("已截断")}</Tag> : null}
         {onRefresh === undefined ? null : (
           <button
             type="button"
             className="dshdb-row-action"
-            title={refreshing ? '正在重新读取' : '重新读取这个键'}
-            aria-label={refreshing ? '正在刷新键值' : '刷新键值'}
+            title={refreshing ? t("正在重新读取") : t("重新读取这个键")}
+            aria-label={refreshing ? t("正在刷新键值") : t("刷新键值")}
             disabled={refreshing}
             onClick={onRefresh}
           >
@@ -74,13 +75,13 @@ export const RedisValuePanel = memo(function RedisValuePanel({
           title={
             value.truncated
               ? copiedValue
-                ? '已复制取回的部分（列表已截断）'
-                : '复制取回的部分（列表已截断）'
+                ? t("已复制取回的部分（列表已截断）")
+                : t("复制取回的部分（列表已截断）")
               : copiedValue
-                ? '已复制值'
-                : '复制值'
+                ? t("已复制值")
+                : t("复制值")
           }
-          aria-label={copiedValue ? '值已复制' : '复制值'}
+          aria-label={copiedValue ? t("值已复制") : t("复制值")}
           onClick={() => {
             void copyText(redisValueText(value.value)).then((ok) => valueFlash.flash(ok))
           }}
@@ -95,8 +96,8 @@ export const RedisValuePanel = memo(function RedisValuePanel({
             <button
               type="button"
               className="dshdb-row-action"
-              title={copied ? '已复制键名' : '复制键名'}
-              aria-label={copied ? '键名已复制' : '复制键名'}
+              title={copied ? t("已复制键名") : t("复制键名")}
+              aria-label={copied ? t("键名已复制") : t("复制键名")}
               onClick={() => {
                 void copyText(value.key).then((ok) => keyFlash.flash(ok))
               }}
@@ -136,7 +137,8 @@ export const RedisValuePanel = memo(function RedisValuePanel({
       )}
       {clipped ? (
         <p className="dshdb-muted" style={{ margin: '6px 0 0' }}>
-          值太大，只显示了前 {DISPLAY_TEXT_LIMIT / 1024} KB；复制按钮拿到的是完整值。
+          
+          {t("值太大，只显示了前")} {DISPLAY_TEXT_LIMIT / 1024}  {t("KB；复制按钮拿到的是完整值。")}
         </p>
       ) : null}
     </div>

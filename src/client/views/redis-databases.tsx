@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { ReactElement } from 'react'
 
 import type { ClientConnection, RedisKeyInfo } from '../../shared/types'
@@ -36,7 +37,8 @@ export function RedisDatabases({
   if (visibleDbs.length === 0) {
     return (
       <div className="dshdb-muted" style={{ padding: '4px 6px 4px 26px' }}>
-        未选择数据库，使用行尾的数据库按钮选择
+        
+        {t("未选择数据库，使用行尾的数据库按钮选择")}
       </div>
     )
   }
@@ -65,25 +67,25 @@ export function RedisDatabases({
               data-active={active}
               data-kind="schema"
               style={DEPTH_ONE}
-              title={`Redis 逻辑库 db${db}${db === connection.redisDb ? '（默认）' : ''}`}
+              title={t("Redis 逻辑库 db{p1}{p2}", { p1: db, p2: db === connection.redisDb ? t("（默认）") : '' })}
               onClick={() => onSelectDb(db)}
               onDoubleClick={() => onToggleDb(db)}
             >
-              <RowToggle open={open} title={open ? '收起数据库' : '展开数据库'} onToggle={() => onToggleDb(db)} />
+              <RowToggle open={open} title={open ? t("收起数据库") : t("展开数据库")} onToggle={() => onToggleDb(db)} />
               <span className="dshdb-row-icon">
                 <DatabaseIcon size={13} />
               </span>
               <span className="dshdb-row-label dshdb-mono">db{db}</span>
-              {db === connection.redisDb ? <span className="dshdb-row-meta">默认</span> : null}
+              {db === connection.redisDb ? <span className="dshdb-row-meta">{t("默认")}</span> : null}
               {loading ? <Loading bare /> : null}
-              {!loading && keys !== undefined ? <span className="dshdb-row-meta">{keys.length} 个键</span> : null}
+              {!loading && keys !== undefined ? <span className="dshdb-row-meta">{keys.length}  {t("个键")}</span> : null}
             </button>
 
             {open ? (
               <>
                 {keys === undefined && loading ? (
                   <div className="dshdb-muted dshdb-inline" style={{ padding: '4px 6px 4px 26px' }}>
-                    <Loading label="正在扫描键…" />
+                    <Loading label={t("正在扫描键…")} />
                   </div>
                 ) : null}
                 {keys === undefined && !loading ? (
@@ -95,12 +97,12 @@ export function RedisDatabases({
                     onClick={() => onLoadMore(db)}
                   >
                     <span className="dshdb-row-toggle" />
-                    <span className="dshdb-row-label dshdb-muted">扫描键</span>
+                    <span className="dshdb-row-label dshdb-muted">{t("扫描键")}</span>
                   </button>
                 ) : null}
                 {keys !== undefined && list.length === 0 ? (
                   <div className="dshdb-muted" style={{ padding: '4px 6px 4px 26px' }}>
-                    {query ? '没有匹配的键' : '没有键'}
+                    {query ? t("没有匹配的键") : t("没有键")}
                   </div>
                 ) : null}
                 {list.map((key) => (
@@ -137,7 +139,7 @@ export function RedisDatabases({
                     onClick={() => onLoadMore(db)}
                   >
                     <span className="dshdb-row-toggle" />
-                    <span className="dshdb-row-label dshdb-muted">{loading ? '正在加载…' : '加载更多键'}</span>
+                    <span className="dshdb-row-label dshdb-muted">{loading ? t("正在加载…") : t("加载更多键")}</span>
                   </button>
                 ) : null}
               </>

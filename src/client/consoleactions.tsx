@@ -1,3 +1,4 @@
+import { localizedRecord, t } from './i18n.js'
 /**
  * Client-side view of the console toolbar: labels, icons, and the saved order.
  *
@@ -24,22 +25,22 @@ import {
   UploadIcon,
 } from './icons'
 
-export const CONSOLE_ACTION_LABEL: Record<ConsoleActionId, string> = {
-  run: '执行',
-  cancel: '取消',
-  history: '历史',
-  format: '格式化',
-  import: '导入',
-  save: '保存',
-  clear: '清空',
-  copy: '复制 SQL',
-  explain: '执行计划',
-  openTable: '打开数据表',
-  txStart: '事务',
-  txCommit: '提交',
-  txRollback: '回滚',
-  export: '导出',
-}
+export const CONSOLE_ACTION_LABEL: Record<ConsoleActionId, string> = localizedRecord({
+  run: "执行",
+  cancel: "取消",
+  history: "历史",
+  format: "格式化",
+  import: "导入",
+  save: "保存",
+  clear: "清空",
+  copy: "复制 SQL",
+  explain: "执行计划",
+  openTable: "打开数据表",
+  txStart: "事务",
+  txCommit: "提交",
+  txRollback: "回滚",
+  export: "导出",
+})
 
 export function consoleActionIcon(id: ConsoleActionId, size = 12): ReactElement {
   switch (id) {

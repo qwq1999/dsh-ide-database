@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from 'react'
 import { ROUTE_PREFIX } from '../shared/presets'
+import { useLocale, t } from './i18n'
 import type { ClientConnection, ClientTrashedConnection, DbSettings, DriverStatus } from '../shared/types'
 import { api } from './api'
 import { downloadText } from './export'
@@ -100,6 +101,7 @@ function ToolButton({
 
 export function App(props: AppProps): ReactElement {
   const info = (props.useTabInfo ?? noopTabInfo)()
+  const locale = useLocale()
   const hidden = info?.tab?.visible === false
 
   const [toast, setToast] = useState<ToastState | null>(null)
@@ -275,7 +277,7 @@ export function App(props: AppProps): ReactElement {
   const askConfirm = useCallback((message: string, detail?: string): Promise<boolean> => {
     return new Promise<boolean>((resolve) => {
       setConfirm({
-        request: { title: '确认操作', message, detail, danger: true, confirmLabel: '继续' },
+        request: { title: t("确认操作"), message, detail, danger: true, confirmLabel: t("继续") },
         resolve,
       })
     })
@@ -304,7 +306,7 @@ export function App(props: AppProps): ReactElement {
 
   async function copyDdl(): Promise<void> {
     const copied = await copyText(ddlModal.text)
-    notify(copied ? 'DDL 已复制' : '复制失败：这个环境不允许访问剪贴板', copied ? 'success' : 'error')
+    notify(copied ? t("DDL 已复制") : t("复制失败：这个环境不允许访问剪贴板"), copied ? 'success' : 'error')
   }
 
   async function saveSettings(next: DbSettings): Promise<void> {
@@ -312,7 +314,7 @@ export function App(props: AppProps): ReactElement {
     try {
       const result = await api.updateSettings(next)
       applySettings(result.settings, result.env)
-      notify('设置已保存', 'success')
+      notify(t("设置已保存"), 'success')
       void refresh()
     } catch (error) {
       notify(`保存设置失败：${errorText(error)}`, 'error')
@@ -326,7 +328,7 @@ export function App(props: AppProps): ReactElement {
     try {
       const status = await api.downloadDriver(driverId)
       updateDrivers((snapshot?.drivers ?? []).map((driver) => (driver.id === status.id ? status : driver)))
-      notify('驱动依赖已就绪', 'success')
+      notify(t("驱动依赖已就绪"), 'success')
     } catch (error) {
       notify(`下载失败：${errorText(error)}`, 'error')
     } finally {
@@ -339,8 +341,8 @@ export function App(props: AppProps): ReactElement {
     try {
       const env = await api.downloadJava()
       if (snapshot != null) applySettings(snapshot.settings, env)
-      if (env.java.available) notify('Java 运行环境已就绪', 'success')
-      else notify('Java 已下载，但没有检测到可执行文件', 'error')
+      if (env.java.available) notify(t("Java 运行环境已就绪"), 'success')
+      else notify(t("Java 已下载，但没有检测到可执行文件"), 'error')
     } catch (error) {
       notify(`下载 Java 失败：${errorText(error)}`, 'error')
     } finally {
@@ -354,7 +356,7 @@ export function App(props: AppProps): ReactElement {
     try {
       const result = await api.deleteCustomDriver(driver.id)
       updateDrivers(result.drivers)
-      notify('自定义驱动已删除', 'success')
+      notify(t("自定义驱动已删除"), 'success')
     } catch (error) {
       notify(`删除失败：${errorText(error)}`, 'error')
     }
@@ -367,7 +369,7 @@ export function App(props: AppProps): ReactElement {
     try {
       await api.deleteConnection(connection.id)
       setConnModal({ open: false, editing: null })
-      notify('连接已移入回收站', 'success')
+      notify(t("连接已移入回收站"), 'success')
       await refresh()
     } catch (error) {
       notify(`删除失败：${errorText(error)}`, 'error')
@@ -395,7 +397,7 @@ export function App(props: AppProps): ReactElement {
     setTrashBusy({ id: item.id, action: 'purge' })
     try {
       await api.purgeConnection(item.id)
-      notify('连接已彻底删除', 'success')
+      notify(t("连接已彻底删除"), 'success')
       await refresh()
     } catch (error) {
       notify(`删除失败：${errorText(error)}`, 'error')
@@ -432,14 +434,14 @@ export function App(props: AppProps): ReactElement {
   }[] = [
     {
       id: 'add',
-      label: '新增',
-      title: '新增数据源',
+      label: t("新增"),
+      title: t("新增数据源"),
       onClick: () => setConnModal({ open: true, editing: null }),
     },
     {
       id: 'edit',
-      label: '编辑',
-      title: '编辑选中的数据源',
+      label: t("编辑"),
+      title: t("编辑选中的数据源"),
       disabled: !selected || deleting,
       onClick: () => {
         if (selected) setConnModal({ open: true, editing: selected })
@@ -447,8 +449,8 @@ export function App(props: AppProps): ReactElement {
     },
     {
       id: 'refresh',
-      label: '刷新',
-      title: '刷新选中的数据源',
+      label: t("刷新"),
+      title: t("刷新选中的数据源"),
       disabled: connectingId !== '' || refreshing,
       onClick: () => {
         if (refreshing) return
@@ -458,8 +460,8 @@ export function App(props: AppProps): ReactElement {
     },
     {
       id: 'delete',
-      label: '删除',
-      title: '删除选中的数据源',
+      label: t("删除"),
+      title: t("删除选中的数据源"),
       disabled: !selected || deleting,
       onClick: () => {
         if (selected) void deleteConnection(selected)
@@ -467,11 +469,11 @@ export function App(props: AppProps): ReactElement {
     },
     {
       id: 'filter',
-      label: '筛选',
+      label: t("筛选"),
       // 打开后按钮变成「关闭筛选框」：再点一次就是收起，不用自己猜。
       title: treeFilterOpen
-        ? '关闭筛选框'
-        : `${selected?.dialect === 'redis' ? '筛选键' : '筛选库表'}（${shortcutLabel('tree.filter')}）`,
+        ? t("关闭筛选框")
+        : t("{p1}（{p2}）", { p1: selected?.dialect === 'redis' ? t("筛选键") : t("筛选库表"), p2: shortcutLabel('tree.filter') }),
       disabled: connections.length === 0,
       pressed: treeFilterOpen,
       keepFocus: true,
@@ -479,21 +481,21 @@ export function App(props: AppProps): ReactElement {
     },
     {
       id: 'console',
-      label: '控制台',
-      title: selectedSchema === '' ? '查询控制台' : `查询控制台（${selectedSchema}）`,
+      label: t("控制台"),
+      title: selectedSchema === '' ? t("查询控制台") : `查询控制台（${selectedSchema}）`,
       onClick: () =>
         openConsoleTab({ connectionId: selected?.id, ...(selectedSchema === '' ? {} : { schema: selectedSchema }) }),
     },
     {
       id: 'trash',
-      label: '回收站',
-      title: trash.length > 0 ? `回收站（${String(trash.length)}）` : '回收站',
+      label: t("回收站"),
+      title: trash.length > 0 ? `回收站（${String(trash.length)}）` : t("回收站"),
       onClick: () => setTrashOpen(true),
     },
     {
       id: 'settings',
-      label: '设置',
-      title: '设置',
+      label: t("设置"),
+      title: t("设置"),
       onClick: () => setSettingsOpen(true),
     },
   ]
@@ -593,9 +595,9 @@ export function App(props: AppProps): ReactElement {
   )
 
   return (
-    <div className="dshdb-root" style={rootStyle} data-plugin-route={ROUTE_PREFIX}>
+    <div key={locale} className="dshdb-root" style={rootStyle} data-plugin-route={ROUTE_PREFIX}>
       {/* IDEA 风格工具窗口：工具栏左对齐，下面是数据源列表 */}
-      <div className="dshdb-toolbar dshdb-toolbar-top" role="toolbar" aria-label="数据库工具栏">
+      <div className="dshdb-toolbar dshdb-toolbar-top" role="toolbar" aria-label={t("数据库工具栏")}>
         <span className="dshdb-toolbar-actions" ref={toolbarActionsRef}>
           {orderedToolbarActions.map((action, index) => (
             <span
@@ -627,8 +629,8 @@ export function App(props: AppProps): ReactElement {
             <button
               type="button"
               className="dshdb-toolbtn"
-              aria-label="更多操作"
-              title="更多操作"
+              aria-label={t("更多操作")}
+              title={t("更多操作")}
               aria-expanded={toolbarOverflowOpen}
               onClick={() => setToolbarOverflowOpen((open) => !open)}
             >
@@ -666,21 +668,23 @@ export function App(props: AppProps): ReactElement {
                 <Button
                   size="sm"
                   variant="ghost"
-                  title="复制错误信息"
-                  onClick={() => void copyText('加载插件状态失败：' + loadError)}
+                  title={t("复制错误信息")}
+                  onClick={() => void copyText(t("加载插件状态失败：") + loadError)}
                 >
-                  复制
+                  
+                  {t("复制")}
                 </Button>
               }
             >
-              加载插件状态失败：{loadError}
+              
+              {t("加载插件状态失败：")}{loadError}
             </Banner>
           </div>
         ) : null}
 
         {!snapshot && !loadError ? (
           <div className="dshdb-empty">
-            <Loading size={18} label="正在加载数据源…" />
+            <Loading size={18} label={t("正在加载数据源…")} />
           </div>
         ) : null}
 
@@ -696,7 +700,8 @@ export function App(props: AppProps): ReactElement {
                     actions={
                       notice.settingsAction === true ? (
                         <Button size="sm" onClick={() => setSettingsOpen(true)}>
-                          去设置
+                          
+                          {t("去设置")}
                         </Button>
                       ) : undefined
                     }
@@ -713,7 +718,8 @@ export function App(props: AppProps): ReactElement {
                 onClose={dismissSetupError}
                 actions={
                   <Button size="sm" variant="primary" onClick={() => setSettingsOpen(true)}>
-                    去设置
+                    
+                    {t("去设置")}
                   </Button>
                 }
               >
@@ -725,11 +731,13 @@ export function App(props: AppProps): ReactElement {
                 tone="warn"
                 actions={
                   <Button size="sm" onClick={() => setSettingsOpen(true)}>
-                    去设置
+                    
+                    {t("去设置")}
                   </Button>
                 }
               >
-                未检测到 Java，关系型数据库暂时无法连接。可在「运行环境」里下载 Java 或填写已有的 java 路径。
+                
+                {t("未检测到 Java，关系型数据库暂时无法连接。可在「运行环境」里下载 Java 或填写已有的 java 路径。")}
               </Banner>
             ) : null}
             {setupError === null && !snapshot.env.bridgeBuilt ? (
@@ -737,11 +745,13 @@ export function App(props: AppProps): ReactElement {
                 tone="warn"
                 actions={
                   <Button size="sm" onClick={() => setSettingsOpen(true)}>
-                    去设置
+                    
+                    {t("去设置")}
                   </Button>
                 }
               >
-                JDBC 桥接器缺失，SQL 连接将不可用。可在插件目录运行 npm run build:bridge。
+                
+                {t("JDBC 桥接器缺失，SQL 连接将不可用。可在插件目录运行 npm run build:bridge。")}
               </Banner>
             ) : null}
             <DataView
@@ -825,7 +835,8 @@ export function App(props: AppProps): ReactElement {
             ) : null}
             {server ? (
               <Button size="sm" variant="ghost" onClick={() => void disconnect(selected.id)}>
-                断开
+                
+                {t("断开")}
               </Button>
             ) : (
               <Button
@@ -834,18 +845,19 @@ export function App(props: AppProps): ReactElement {
                 loading={connectingId === selected.id}
                 onClick={() => void connect(selected.id)}
               >
-                连接
+                
+                {t("连接")}
               </Button>
             )}
           </>
         ) : (
-          <span>尚未选择数据源</span>
+          <span>{t("尚未选择数据源")}</span>
         )}
         <span className="dshdb-statusbar-spacer" />
         {prefetchEntry !== undefined ? (
           <span
             className="dshdb-statusbar-prefetch"
-            title={`后台正在缓存 ${selected?.name ?? '该数据源'} 的表结构描述`}
+            title={`后台正在缓存 ${selected?.name ?? t("该数据源")} 的表结构描述`}
           >
             <Loading
               bare
@@ -853,7 +865,7 @@ export function App(props: AppProps): ReactElement {
               label={
                 prefetchEntry.total > 0
                   ? `缓存结构 ${prefetchEntry.done.toLocaleString()}/${prefetchEntry.total.toLocaleString()}`
-                  : '正在缓存结构…'
+                  : t("正在缓存结构…")
               }
             />
           </span>
@@ -862,15 +874,16 @@ export function App(props: AppProps): ReactElement {
           <span title={snapshot.env.configPath}>
             Java{' '}
             {snapshot.env.java.available ? (
-              snapshot.env.java.version ?? '可用'
+              snapshot.env.java.version ?? t("可用")
             ) : (
               <button
                 type="button"
                 className="dshdb-link"
-                title="打开设置 → 运行环境"
+                title={t("打开设置 → 运行环境")}
                 onClick={() => setSettingsOpen(true)}
               >
-                未找到 · 去设置
+                
+                {t("未找到 · 去设置")}
               </button>
             )}{' '}
             · v{snapshot.env.pluginVersion}
@@ -931,25 +944,27 @@ export function App(props: AppProps): ReactElement {
         footer={
           <>
             <span className="dshdb-muted">
-              {ddlModal.source === 'generated' ? '按结构重建的 DDL' : ddlModal.source === 'server' ? '服务器返回的 DDL' : ''}
+              {ddlModal.source === 'generated' ? t("按结构重建的 DDL") : ddlModal.source === 'server' ? t("服务器返回的 DDL") : ''}
             </span>
             <span className="dshdb-toolbar-spacer" />
             <Button size="sm" onClick={() => void copyDdl()} disabled={ddlModal.text === ''}>
-              复制
+              
+              {t("复制")}
             </Button>
             <Button
               size="sm"
               variant="primary"
               onClick={closeDdl}
             >
-              关闭
+              
+              {t("关闭")}
             </Button>
           </>
         }
       >
         {ddlModal.loading ? (
           <div className="dshdb-empty">
-            <Loading size={16} label="正在读取 DDL…" />
+            <Loading size={16} label={t("正在读取 DDL…")} />
           </div>
         ) : (
           <>

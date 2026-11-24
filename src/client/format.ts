@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { DIALECT_LABEL } from '../shared/presets'
 import type { CellValue, Dialect, ObjectKind, SqlDialect } from '../shared/types'
 import { splitStatements } from './multistatement'
@@ -6,7 +7,7 @@ import { SQLITE_ARGUMENT_PRAGMAS, parseSqlitePragma, SQLITE_READ_PRAGMAS } from 
 import { bracketIdentifierEnd, maskNonCode } from './sqllex'
 
 export function dialectLabel(dialect: Dialect | undefined): string {
-  return dialect ? DIALECT_LABEL[dialect] : '未选择'
+  return dialect ? DIALECT_LABEL[dialect] : t("未选择")
 }
 
 export function formatMs(ms: number | undefined): string {
@@ -26,8 +27,8 @@ export function formatMs(ms: number | undefined): string {
 /** Compact remaining TTL: 3600 becomes `1h`; -1 is no expiry, -2 is a vanished key. */
 export function formatTtl(seconds: number): string {
   if (!Number.isFinite(seconds)) return '—'
-  if (seconds === -1) return '永久'
-  if (seconds === -2) return '已过期'
+  if (seconds === -1) return t("永久")
+  if (seconds === -2) return t("已过期")
   if (seconds < 0) return '—'
   const whole = Math.round(seconds)
   if (whole < 60) return `${whole}s`
@@ -408,13 +409,13 @@ export function looksLikeRedisWrite(command: string): boolean {
 }
 
 export function objectKindLabel(kind: ObjectKind): string {
-  if (kind === 'table') return '表'
-  if (kind === 'view') return '视图'
-  if (kind === 'procedure') return '存储过程'
-  if (kind === 'function') return '函数'
-  if (kind === 'sequence') return '序列'
-  if (kind === 'trigger') return '触发器'
-  return '对象'
+  if (kind === 'table') return t("表")
+  if (kind === 'view') return t("视图")
+  if (kind === 'procedure') return t("存储过程")
+  if (kind === 'function') return t("函数")
+  if (kind === 'sequence') return t("序列")
+  if (kind === 'trigger') return t("触发器")
+  return t("对象")
 }
 
 export function stringifyJson(value: unknown): string {

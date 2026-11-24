@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * SQL building blocks for the table tab: identifiers, one page of rows, the
  * WHERE box and the per-column filters. They live here rather than inside the
@@ -389,7 +390,7 @@ export function insertStatement(
         !isBinaryCell(entry.column, row[entry.index] ?? null, dialect),
     )
   if (selected.length === 0) {
-    return `-- ${qualifiedName(dialect, schema, table)} 只有二进制或生成列，未导出 INSERT`
+    return t("-- {p1} 只有二进制或生成列，未导出 INSERT", { p1: qualifiedName(dialect, schema, table) })
   }
   const names = selected.map((entry) => quoteIdent(dialect, entry.column.name)).join(', ')
   const values = selected

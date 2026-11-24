@@ -12,6 +12,8 @@ import {
   type ShortcutScope,
 } from '../../shared/keymap'
 import { formatBytes } from '../format'
+import { changeLocale, useLocale, t } from '../i18n'
+import { getSupportedLocales } from '../../shared/i18n'
 import { IS_MAC } from '../keymap'
 import { ArrowDownIcon, ArrowUpIcon, DatabaseIcon, DownloadIcon, EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../icons'
 import { CONSOLE_ACTION_LABEL, consoleActionIcon } from '../consoleactions'
@@ -52,7 +54,7 @@ function ShortcutRow(props: {
     }
     const next = bindingFromEvent(event)
     if (next === null) {
-      setProblem('要带 Ctrl/⌘ 或 Alt，功能键（F1–F12）可以单独用')
+      setProblem(t("要带 Ctrl/⌘ 或 Alt，功能键（F1–F12）可以单独用"))
       return
     }
     const taken = conflictingShortcut(def.id, next, overrides)
@@ -77,8 +79,8 @@ function ShortcutRow(props: {
         data-owns-escape
         style={{ width: 168, textAlign: 'center' }}
         aria-label={`${def.label} 的快捷键`}
-        title="点一下再按新的组合键（Esc 取消，Delete 恢复默认）"
-        value={recording ? '按下组合键…' : formatBinding(binding, IS_MAC)}
+        title={t("点一下再按新的组合键（Esc 取消，Delete 恢复默认）")}
+        value={recording ? t("按下组合键…") : formatBinding(binding, IS_MAC)}
         onFocus={() => {
           setRecording(true)
           setProblem('')
@@ -92,7 +94,8 @@ function ShortcutRow(props: {
         disabled={overrides[def.id] === undefined}
         onClick={() => onChange(null)}
       >
-        恢复默认
+        
+        {t("恢复默认")}
       </Button>
     </div>
   )
@@ -115,13 +118,13 @@ export interface SettingsViewProps {
 }
 
 const JAVA_SOURCE_LABEL: Record<string, string> = {
-  setting: '设置指定',
-  bundled: '随包内置',
-  downloaded: '已下载',
+  setting: t("设置指定"),
+  bundled: t("随包内置"),
+  downloaded: t("已下载"),
   JAVA_HOME: 'JAVA_HOME',
   PATH: 'PATH',
-  jdks: 'JDK 目录',
-  missing: '未找到',
+  jdks: t("JDK 目录"),
+  missing: t("未找到"),
 }
 
 function JavaBadge({ env }: { env: EnvStatus }): ReactElement {
@@ -130,33 +133,33 @@ function JavaBadge({ env }: { env: EnvStatus }): ReactElement {
     <div className="dshdb-kv" style={{ padding: 0 }}>
       <span className="dshdb-kv-key">Java</span>
       <span className="dshdb-kv-val dshdb-inline">
-        {java.available ? <Tag tone="success">可用</Tag> : <Tag tone="error">未找到</Tag>}
-        <span className="dshdb-mono">{java.version ?? java.message ?? '未检测到 Java'}</span>
+        {java.available ? <Tag tone="success">{t("可用")}</Tag> : <Tag tone="error">{t("未找到")}</Tag>}
+        <span className="dshdb-mono">{java.version ?? java.message ?? t("未检测到 Java")}</span>
       </span>
-      <span className="dshdb-kv-key">来源</span>
+      <span className="dshdb-kv-key">{t("来源")}</span>
       <span className="dshdb-kv-val dshdb-mono" title={java.source}>
         {JAVA_SOURCE_LABEL[java.source] ?? java.source}
       </span>
       {java.path ? (
         <>
-          <span className="dshdb-kv-key">路径</span>
+          <span className="dshdb-kv-key">{t("路径")}</span>
           <span className="dshdb-kv-val dshdb-mono" title={java.path}>
             {java.path}
           </span>
         </>
       ) : null}
-      <span className="dshdb-kv-key">数据目录</span>
+      <span className="dshdb-kv-key">{t("数据目录")}</span>
       <span className="dshdb-kv-val dshdb-mono" title={env.configPath}>
         {env.configPath}
       </span>
-      <span className="dshdb-kv-key">JDBC 桥</span>
+      <span className="dshdb-kv-key">{t("JDBC 桥")}</span>
       <span className="dshdb-kv-val dshdb-inline">
-        {env.bridgeBuilt ? <Tag tone="success">已构建</Tag> : <Tag tone="warn">缺失</Tag>}
+        {env.bridgeBuilt ? <Tag tone="success">{t("已构建")}</Tag> : <Tag tone="warn">{t("缺失")}</Tag>}
         <span className="dshdb-mono" title={env.bridgeJar}>
           {env.bridgeJar}
         </span>
       </span>
-      <span className="dshdb-kv-key">版本</span>
+      <span className="dshdb-kv-key">{t("版本")}</span>
       <span className="dshdb-kv-val dshdb-mono">
         v{env.pluginVersion} · {env.platform}
       </span>
@@ -166,6 +169,7 @@ function JavaBadge({ env }: { env: EnvStatus }): ReactElement {
 
 export function SettingsView(props: SettingsViewProps): ReactElement {
   const [draft, setDraft] = useState<DbSettings>(props.settings)
+  const locale = useLocale()
   // Background refresh rebuilds the settings snapshot with the same content but
   // a fresh identity every 1.5s. Only re-seed the draft when the content actually
   // changes, otherwise every poll silently wipes the user's unsaved edits.
@@ -203,12 +207,10 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
   const customJavaPath =
     draft.javaPath.trim() !== '' && !knownJavaPaths.has(draft.javaPath) ? draft.javaPath : undefined
   const javaOptions = [
-    { value: '', label: '自动（按 JAVA_HOME、PATH、JDK 目录查找）' },
+    { value: '', label: t("自动（按 JAVA_HOME、PATH、JDK 目录查找）") },
     ...javaCandidates.map((candidate, index) => ({
       value: candidate.path,
-      label: `Java ${candidate.major} · ${candidate.version}${
-        candidate.source === 'bundled' ? '（内置）' : candidate.source === 'downloaded' ? '（已下载）' : ''
-      }${index === 0 ? ' · 最新' : ''}`,
+      label: t("Java {p1} · {p2}{p3}{p4}", { p1: candidate.major, p2: candidate.version, p3: candidate.source === 'bundled' ? t("（内置）") : candidate.source === 'downloaded' ? t("（已下载）") : '', p4: index === 0 ? t(" · 最新") : '' }),
     })),
     ...(customJavaPath !== undefined ? [{ value: customJavaPath, label: customJavaPath }] : []),
   ]
@@ -241,12 +243,26 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
   return (
     <div className="dshdb-scroll dshdb-scroll-thin" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <Panel
-        title="运行环境"
+        title={t("界面语言")}
+        collapsible
+        actions={
+          <Select
+            options={getSupportedLocales().map((item) => ({ value: item.locale, label: item.label }))}
+            value={locale}
+            onValueChange={(value) => changeLocale(value)}
+          />
+        }
+      >
+        <div className="dshdb-hint">{t("切换后立即生效，并记住选择")}</div>
+      </Panel>
+      <Panel
+        title={t("运行环境")}
         collapsible
         actions={
           <div className="dshdb-inline">
             <Button size="sm" variant="ghost" loading={props.saving} onClick={() => props.onSave(draft)}>
-              保存
+              
+              {t("保存")}
             </Button>
             {/* Downloading a JRE only helps when nothing usable was found; once a
                 runtime exists (bundled, JAVA_HOME, PATH...) the button is noise. */}
@@ -259,7 +275,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 disabled={props.downloadingJava}
                 onClick={props.onDownloadJava}
               >
-                {props.env.java.available ? '重新下载 Java' : '下载 Java'}
+                {props.env.java.available ? t("重新下载 Java") : t("下载 Java")}
               </Button>
             )}
           </div>
@@ -269,8 +285,8 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
         <JavaBadge env={props.env} />
         <div style={{ marginTop: 8 }}>
           <Field
-            label="Java 可执行文件"
-            hint="留空时优先使用随包内置或已下载的 Java，再按 JAVA_HOME、PATH、常见 JDK 目录查找"
+            label={t("Java 可执行文件")}
+            hint={t("留空时优先使用随包内置或已下载的 Java，再按 JAVA_HOME、PATH、常见 JDK 目录查找")}
           >
             {javaOptions.length > 1 ? (
               <Select
@@ -281,30 +297,32 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
             ) : null}
             <TextInput
               value={draft.javaPath}
-              placeholder="例如 C:\\\\Program Files\\\\Java\\\\jdk-21\\\\bin\\\\java.exe"
+              placeholder={t("例如 C:\\\\\\\\Program Files\\\\\\\\Java\\\\\\\\jdk-21\\\\\\\\bin\\\\\\\\java.exe")}
               onChange={(event) => update('javaPath', event.target.value)}
             />
           </Field>
         </div>
         <div className="dshdb-muted" style={{ marginTop: 6, fontSize: 11 }}>
-          下载的 Java 运行环境保存在数据目录的 jre 文件夹，随面板一起升级，不会影响系统已有的 JDK。
+          
+          {t("下载的 Java 运行环境保存在数据目录的 jre 文件夹，随面板一起升级，不会影响系统已有的 JDK。")}
         </div>
         {!props.env.bridgeBuilt ? (
           <div style={{ marginTop: 6 }}>
-            <Banner tone="warn">JDBC 桥接器缺失，SQL 连接将不可用。运行 `npm run build:bridge` 后重试。</Banner>
+            <Banner tone="warn">{t("JDBC 桥接器缺失，SQL 连接将不可用。运行 `npm run build:bridge` 后重试。")}</Banner>
           </div>
         ) : null}
         {!props.env.java.available && presets.some((driver) => driver.needsJava) ? (
           <div style={{ marginTop: 6 }}>
             <Banner tone="warn">
-              未检测到 Java，关系型数据库驱动需要 Java 8 及以上运行环境。可点击右上角「下载 Java」自动安装。
+              
+              {t("未检测到 Java，关系型数据库驱动需要 Java 8 及以上运行环境。可点击右上角「下载 Java」自动安装。")}
             </Banner>
           </div>
         ) : null}
       </Panel>
 
       <Panel
-        title="查询与安全"
+        title={t("查询与安全")}
         collapsible
         defaultOpen={false}
         actions={
@@ -314,14 +332,15 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
             loading={props.saving}
             onClick={() => props.onSave(draft)}
           >
-            保存
+            
+            {t("保存")}
           </Button>
         }
         bodyClassName="dshdb-panel-body-pad"
       >
         <div className="dshdb-form">
           <div className="dshdb-form-grid">
-            <Field label="返回行数上限" hint="面板与工具共用的硬上限">
+            <Field label={t("返回行数上限")} hint={t("面板与工具共用的硬上限")}>
               <TextInput
                 type="number"
                 min={1}
@@ -330,7 +349,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 onChange={(event) => updateNumber('maxRows', event.target.value, 1, 5000)}
               />
             </Field>
-            <Field label="查询超时（秒）">
+            <Field label={t("查询超时（秒）")}>
               <TextInput
                 type="number"
                 min={1}
@@ -339,7 +358,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 onChange={(event) => updateNumber('queryTimeoutSec', event.target.value, 1, 600)}
               />
             </Field>
-            <Field label="连接超时（秒）">
+            <Field label={t("连接超时（秒）")}>
               <TextInput
                 type="number"
                 min={1}
@@ -348,7 +367,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 onChange={(event) => updateNumber('connectTimeoutSec', event.target.value, 1, 120)}
               />
             </Field>
-            <Field label="Redis 单次扫描数量">
+            <Field label={t("Redis 单次扫描数量")}>
               <TextInput
                 type="number"
                 min={10}
@@ -357,11 +376,11 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 onChange={(event) => updateNumber('redisScanCount', event.target.value, 10, 2000)}
               />
             </Field>
-            <Field label="Maven 镜像" hint="驱动 jar 下载源">
+            <Field label={t("Maven 镜像")} hint={t("驱动 jar 下载源")}>
               <Select
                 options={[
                   { value: 'central', label: 'Maven Central' },
-                  { value: 'aliyun', label: '阿里云镜像' },
+                  { value: 'aliyun', label: t("阿里云镜像") },
                 ]}
                 value={draft.mavenMirror}
                 onValueChange={(value) => update('mavenMirror', value === 'aliyun' ? 'aliyun' : 'central')}
@@ -372,35 +391,38 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
             <Switch
               checked={draft.allowAgentWrites}
               onChange={(checked) => update('allowAgentWrites', checked)}
-              label="允许 Agent 工具执行写语句（仅非只读连接）"
+              label={t("允许 Agent 工具执行写语句（仅非只读连接）")}
             />
             <Switch
               checked={draft.confirmDestructive}
               onChange={(checked) => update('confirmDestructive', checked)}
-              label="执行破坏性操作前需要二次确认"
+              label={t("执行破坏性操作前需要二次确认")}
             />
           </div>
         </div>
       </Panel>
 
       <Panel
-        title="快捷键"
+        title={t("快捷键")}
         collapsible
         defaultOpen={false}
         actions={
           <div className="dshdb-inline">
             <Button size="sm" variant="ghost" onClick={() => update('keybindings', {})}>
-              恢复默认
+              
+              {t("恢复默认")}
             </Button>
             <Button size="sm" variant="primary" loading={props.saving} onClick={() => props.onSave(draft)}>
-              保存
+              
+              {t("保存")}
             </Button>
           </div>
         }
         bodyClassName="dshdb-panel-body-pad"
       >
         <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-          点一下组合键框，再按下新的组合键即可（Esc 取消，Delete 恢复这一项的默认）。组合键要带 Ctrl/⌘ 或 Alt，功能键可以单独用；同一区域里不能重复，改完点「保存」。
+          
+          {t("点一下组合键框，再按下新的组合键即可（Esc 取消，Delete 恢复这一项的默认）。组合键要带 Ctrl/⌘ 或 Alt，功能键可以单独用；同一区域里不能重复，改完点「保存」。")}
         </div>
         {SHORTCUT_SCOPES.map((scope) => (
           <div key={scope} style={{ marginTop: 8 }}>
@@ -425,12 +447,13 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
       </Panel>
 
       <Panel
-        title="数据源"
+        title={t("数据源")}
         collapsible
         defaultOpen={false}
         actions={
           <Button size="sm" variant="primary" loading={props.saving} onClick={() => props.onSave(draft)}>
-            保存
+            
+            {t("保存")}
           </Button>
         }
         bodyClassName="dshdb-panel-body-pad"
@@ -439,32 +462,36 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
           <Switch
             checked={draft.showTableComments === true}
             onChange={(checked) => update('showTableComments', checked)}
-            label="在数据源树的表名后显示表注释"
+            label={t("在数据源树的表名后显示表注释")}
           />
         </div>
         <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-          默认开启。注释以更淡的颜色跟在表名后面，行宽不够时随表名一起截断。
+          
+          {t("默认开启。注释以更淡的颜色跟在表名后面，行宽不够时随表名一起截断。")}
         </div>
       </Panel>
 
       <Panel
-        title="数据源工具栏"
+        title={t("数据源工具栏")}
         collapsible
         defaultOpen={false}
         actions={
           <div className="dshdb-inline">
             <Button size="sm" variant="ghost" onClick={() => update('toolbarActions', [])}>
-              恢复默认
+              
+              {t("恢复默认")}
             </Button>
             <Button size="sm" variant="primary" loading={props.saving} onClick={() => props.onSave(draft)}>
-              保存
+              
+              {t("保存")}
             </Button>
           </div>
         }
         bodyClassName="dshdb-panel-body-pad"
       >
         <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-          数据源工具栏按钮的左右顺序；窗口太窄放不下时，末尾的按钮会收进「⋯」菜单。
+          
+          {t("数据源工具栏按钮的左右顺序；窗口太窄放不下时，末尾的按钮会收进「⋯」菜单。")}
         </div>
         <div className="dshdb-list">
           {toolbarOrder.map((id, index) => (
@@ -478,7 +505,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 variant="ghost"
                 icon={<ArrowUpIcon size={12} />}
                 aria-label={`上移 ${TOOLBAR_ACTION_LABEL[id]}`}
-                title="上移"
+                title={t("上移")}
                 disabled={index === 0}
                 onClick={() => moveToolbarAction(id, -1)}
               />
@@ -487,7 +514,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 variant="ghost"
                 icon={<ArrowDownIcon size={12} />}
                 aria-label={`下移 ${TOOLBAR_ACTION_LABEL[id]}`}
-                title="下移"
+                title={t("下移")}
                 disabled={index === toolbarOrder.length - 1}
                 onClick={() => moveToolbarAction(id, 1)}
               />
@@ -497,12 +524,13 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
       </Panel>
 
       <Panel
-        title="控制台"
+        title={t("控制台")}
         collapsible
         defaultOpen={false}
         actions={
           <Button size="sm" variant="primary" loading={props.saving} onClick={() => props.onSave(draft)}>
-            保存
+            
+            {t("保存")}
           </Button>
         }
         bodyClassName="dshdb-panel-body-pad"
@@ -511,32 +539,36 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
           <Switch
             checked={draft.consoleAutoComplete !== false}
             onChange={(checked) => update('consoleAutoComplete', checked)}
-            label="输入字符后自动展开补全列表"
+            label={t("输入字符后自动展开补全列表")}
           />
         </div>
         <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-          默认开启。关闭后仍可按补全快捷键手动展开表名、列名建议。
+          
+          {t("默认开启。关闭后仍可按补全快捷键手动展开表名、列名建议。")}
         </div>
       </Panel>
 
       <Panel
-        title="控制台工具栏"
+        title={t("控制台工具栏")}
         collapsible
         defaultOpen={false}
         actions={
           <div className="dshdb-inline">
             <Button size="sm" variant="ghost" onClick={() => update('consoleActions', [])}>
-              恢复默认
+              
+              {t("恢复默认")}
             </Button>
             <Button size="sm" variant="primary" loading={props.saving} onClick={() => props.onSave(draft)}>
-              保存
+              
+              {t("保存")}
             </Button>
           </div>
         }
         bodyClassName="dshdb-panel-body-pad"
       >
         <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-          控制台工具栏按钮的左右顺序；窗口太窄放不下时，末尾的按钮会收进「⋯」菜单。
+          
+          {t("控制台工具栏按钮的左右顺序；窗口太窄放不下时，末尾的按钮会收进「⋯」菜单。")}
         </div>
         <div className="dshdb-list">
           {actionOrder.map((id, index) => (
@@ -550,7 +582,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 variant="ghost"
                 icon={<ArrowUpIcon size={12} />}
                 aria-label={`上移 ${CONSOLE_ACTION_LABEL[id]}`}
-                title="上移"
+                title={t("上移")}
                 disabled={index === 0}
                 onClick={() => moveAction(id, -1)}
               />
@@ -559,7 +591,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 variant="ghost"
                 icon={<ArrowDownIcon size={12} />}
                 aria-label={`下移 ${CONSOLE_ACTION_LABEL[id]}`}
-                title="下移"
+                title={t("下移")}
                 disabled={index === actionOrder.length - 1}
                 onClick={() => moveAction(id, 1)}
               />
@@ -569,12 +601,13 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
       </Panel>
 
       <Panel
-        title="预置驱动"
+        title={t("预置驱动")}
         collapsible
         defaultOpen={false}
         actions={
           <Button size="sm" variant="ghost" icon={<RefreshIcon size={12} />} onClick={props.onRefresh}>
-            重新检测
+            
+            {t("重新检测")}
           </Button>
         }
         bodyClassName="dshdb-panel-body-pad"
@@ -587,7 +620,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                 <div className="dshdb-driver-name">
                   {driver.name}
                   <Tag>{driver.dialect}</Tag>
-                  {driver.allJarsPresent ? <Tag tone="success">已就绪</Tag> : <Tag tone="warn">缺少驱动</Tag>}
+                  {driver.allJarsPresent ? <Tag tone="success">{t("已就绪")}</Tag> : <Tag tone="warn">{t("缺少驱动")}</Tag>}
                 </div>
                 <div className="dshdb-driver-sub" title={driver.jars.map((jar) => jar.coordinates).join(', ')}>
                   {driver.driverClass ?? '—'}
@@ -601,7 +634,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                         <span className="dshdb-mono" title={jar.coordinates}>
                           {jar.file}
                         </span>
-                        <span className="dshdb-muted">{jar.downloaded ? formatBytes(jar.sizeBytes) : '未下载'}</span>
+                        <span className="dshdb-muted">{jar.downloaded ? formatBytes(jar.sizeBytes) : t("未下载")}</span>
                       </div>
                     ))}
                   </div>
@@ -615,7 +648,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                   disabled={driver.allJarsPresent}
                   onClick={() => props.onDownload(driver.id)}
                 >
-                  {driver.allJarsPresent ? '已安装' : '下载'}
+                  {driver.allJarsPresent ? t("已安装") : t("下载")}
                 </Button>
               ) : null}
             </div>
@@ -624,19 +657,21 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
       </Panel>
 
       <Panel
-        title="自定义驱动"
+        title={t("自定义驱动")}
         collapsible
         defaultOpen={false}
         actions={
           <Button size="sm" icon={<PlusIcon size={12} />} onClick={props.onAddCustomDriver}>
-            新增
+            
+            {t("新增")}
           </Button>
         }
         bodyClassName="dshdb-panel-body-pad"
       >
         {customs.length === 0 ? (
           <div className="dshdb-muted" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
-            没有自定义驱动。若数据库不在预置列表中，可填写 Maven 坐标、驱动类与 JDBC URL 模板自行扩展。
+            
+            {t("没有自定义驱动。若数据库不在预置列表中，可填写 Maven 坐标、驱动类与 JDBC URL 模板自行扩展。")}
           </div>
         ) : (
           <div className="dshdb-list">
@@ -652,7 +687,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
                     {driver.driverClass} · {driver.urlTemplate}
                   </div>
                   <div className="dshdb-driver-sub">
-                    {driver.jars.map((jar) => jar.coordinates).join(' · ') || '未配置 jar'}
+                    {driver.jars.map((jar) => jar.coordinates).join(' · ') || t("未配置 jar")}
                   </div>
                 </div>
                 <Button
@@ -676,7 +711,7 @@ export function SettingsView(props: SettingsViewProps): ReactElement {
       </Panel>
 
       {props.downloading !== '' ? (
-        <Loading label="正在下载驱动依赖…" />
+        <Loading label={t("正在下载驱动依赖…")} />
       ) : null}
     </div>
   )

@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * "刚刚 / 5 分钟前 / 2 小时前 / 3 天前" for history rows and tree details.
  *
@@ -5,10 +6,10 @@
  * surfaces that show an age cannot drift apart again.
  */
 export function agoText(seconds: number): string {
-  if (!Number.isFinite(seconds)) return '刚刚'
+  if (!Number.isFinite(seconds)) return t("刚刚")
   // Floor the age itself: 59.9s is still "刚刚", not the next unit.
   const whole = Math.max(0, Math.floor(seconds))
-  if (whole < 60) return '刚刚'
+  if (whole < 60) return t("刚刚")
   const minutes = Math.floor(whole / 60)
   if (minutes < 60) return `${minutes} 分钟前`
   const hours = Math.floor(minutes / 60)

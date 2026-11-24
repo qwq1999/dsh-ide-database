@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * Local completion history and debug metrics.
  *
@@ -156,5 +157,5 @@ export function completionDebugEnabled(): boolean {
 /** One local console line per request, only when the debug switch is on. */
 export function logCompletionMetrics(elapsedMs: number, count: number, prefix: string): void {
   if (!completionDebugEnabled()) return
-  console.debug(`[completion] ${elapsedMs} ms · ${count} 个候选 · 前缀 "${prefix}"`)
+  console.debug(t("[completion] {p1} ms · {p2} 个候选 · 前缀 \"{p3}\"", { p1: elapsedMs, p2: count, p3: prefix }))
 }

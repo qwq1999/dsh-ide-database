@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * A results grid that only keeps the visible rows in the DOM.
  *
@@ -179,7 +180,7 @@ function headerTitle(column: ColumnInfo, sortable: boolean): string {
   const details = [column.name]
   if (column.typeName !== undefined && column.typeName !== '') details.push(column.typeName)
   if (column.nullable === false) details.push('NOT NULL')
-  return sortable ? `按 ${details.join(' · ')} 排序` : details.join(' · ')
+  return sortable ? t("按 {p1} 排序", { p1: details.join(' · ') }) : details.join(' · ')
 }
 
 export const DataGrid = memo(function DataGrid(props: DataGridProps): ReactElement {
@@ -374,19 +375,19 @@ export const DataGrid = memo(function DataGrid(props: DataGridProps): ReactEleme
               <th className="dshdb-select-cell" scope="col">
                 <input
                   type="checkbox"
-                  aria-label={selectedCount === rows.length && rows.length > 0 ? '取消全选行' : '全选行'}
+                  aria-label={selectedCount === rows.length && rows.length > 0 ? t("取消全选行") : t("全选行")}
                   checked={rows.length > 0 && selectedCount === rows.length}
                   ref={(input) => {
                     if (input !== null) input.indeterminate = selectedCount > 0 && selectedCount < rows.length
                   }}
-                  title="选中 / 取消选中当前页所有行"
+                  title={t("选中 / 取消选中当前页所有行")}
                   onChange={() => onToggleAllRows?.()}
                 />
               </th>
             ) : null}
             <th className="dshdb-num" scope="col">
               <span aria-hidden="true">#</span>
-              <span className="dshdb-sr-only">行号</span>
+              <span className="dshdb-sr-only">{t("行号")}</span>
             </th>
             {columns.map((column, index) => (
               <th
@@ -489,8 +490,8 @@ export const DataGrid = memo(function DataGrid(props: DataGridProps): ReactEleme
                 <span
                   className="dshdb-grip"
                   role="separator"
-                  aria-label={`调整 ${column.name} 列宽`}
-                  title="拖动调整列宽，双击恢复自动列宽"
+                  aria-label={t("调整 {p1} 列宽", { p1: column.name })}
+                  title={t("拖动调整列宽，双击恢复自动列宽")}
                   onMouseDown={(event) => startResize(event, index)}
                   onDoubleClick={resetWidths}
                 />
@@ -520,7 +521,7 @@ export const DataGrid = memo(function DataGrid(props: DataGridProps): ReactEleme
                   <td className="dshdb-select-cell">
                     <input
                       type="checkbox"
-                      aria-label={`选择第 ${rowNo} 行`}
+                      aria-label={t("选择第 {p1} 行", { p1: rowNo })}
                       checked={checked}
                       onChange={(event) => onToggleRow?.(rowIndex, (event.nativeEvent as MouseEvent).shiftKey === true)}
                     />

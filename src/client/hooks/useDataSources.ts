@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 /**
  * Connection and structure state for the database panel.
  *
@@ -737,7 +738,7 @@ export function useDataSources(notify: Notify): DataSources {
         if (!connectionsRef.current.some((item) => item.id === connectionId)) return false
         setServers((previous) => ({ ...previous, [connectionId]: connected }))
         setSetupError(null)
-        notify('连接成功', 'success')
+        notify(t("连接成功"), 'success')
         if (connection.dialect === 'redis') {
           await loadRedisDatabases(connectionId)
           const shown = redisDbs[connectionId]
@@ -796,7 +797,7 @@ export function useDataSources(notify: Notify): DataSources {
         setRedisDetailDb(-1)
         setSelectedKey('')
         // The scanned keys stay as an offline cache; only live state is dropped.
-        notify('已断开', 'info')
+        notify(t("已断开"), 'info')
       } catch (error) {
         notify(`断开失败：${errorText(error)}`, 'error')
       }
@@ -946,7 +947,7 @@ export function useDataSources(notify: Notify): DataSources {
         // surface a toast naming a table the user is no longer viewing.
         if (detailRequest.current === request) {
           setDetail(null)
-          if (!serversRef.current[connectionId]) notify('数据源未连接，连接后可查看表结构', 'info')
+          if (!serversRef.current[connectionId]) notify(t("数据源未连接，连接后可查看表结构"), 'info')
           else notify(`读取表结构失败：${errorText(error)}`, 'error')
         }
       } finally {
@@ -1026,7 +1027,7 @@ export function useDataSources(notify: Notify): DataSources {
       setSelectedSchema('')
       if (!servers[connectionId]) {
         setRedisDetailLoading(false)
-        notify('数据源未连接，连接后可查看键值', 'info')
+        notify(t("数据源未连接，连接后可查看键值"), 'info')
         return
       }
       setRedisDetailLoading(true)
@@ -1127,7 +1128,7 @@ export function useDataSources(notify: Notify): DataSources {
         const shown = redisDbs[selected.id] ?? [selected.redisDb]
         // Each database is an independent SCAN; refreshing them sequentially just adds round trips.
         await Promise.all(shown.map((db) => loadRedisKeys(selected.id, db)))
-        notify('已刷新数据源', 'success')
+        notify(t("已刷新数据源"), 'success')
       } else {
         await connect(selected.id)
       }
@@ -1145,14 +1146,14 @@ export function useDataSources(notify: Notify): DataSources {
       }
       schedulePrefetch(selected.id, true)
       await refresh()
-      notify('已刷新数据源', 'success')
+      notify(t("已刷新数据源"), 'success')
       return
     }
     await loadSchemas(selected.id, true)
     // Refresh means "re-read every cached description", not just fill the gaps.
     schedulePrefetch(selected.id, true)
     await refresh()
-    notify('已刷新数据源', 'success')
+    notify(t("已刷新数据源"), 'success')
   }, [selected, servers, redisDbs, refresh, connect, loadSchemas, loadRedisDatabases, loadRedisKeys, notify, schedulePrefetch, invalidateDetail])
 
   const updateDrivers = useCallback((drivers: DriverStatus[]): void => {

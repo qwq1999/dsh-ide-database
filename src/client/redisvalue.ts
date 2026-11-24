@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /** Turn a stored Redis value into a two-or-three column table, like IDEA's data viewer. */
 import type { JsonValue, RedisValue } from '../shared/types'
 import { formatTtl, stringifyJson } from './format'
@@ -156,20 +157,20 @@ export function redisValueTable(value: RedisValue): RedisTable | null {
     case 'string': {
       const raw = text(value.value)
       // JSON payloads read better as an indented block than squeezed into a cell.
-      return parseJsonContainer(raw) === null ? { headers: ['值'], rows: [[raw]] } : null
+      return parseJsonContainer(raw) === null ? { headers: [t("值")], rows: [[raw]] } : null
     }
     case 'hash': {
       const record = asRecord(value.value)
       if (record === null) return null
-      return { headers: ['字段', '值'], rows: Object.entries(record).map(([field, item]) => [field, text(item)]) }
+      return { headers: [t("字段"), t("值")], rows: Object.entries(record).map(([field, item]) => [field, text(item)]) }
     }
     case 'list':
-      return { headers: ['#', '值'], rows: asArray(value.value).map((item, index) => [String(index + 1), text(item)]) }
+      return { headers: ['#', t("值")], rows: asArray(value.value).map((item, index) => [String(index + 1), text(item)]) }
     case 'set':
-      return { headers: ['#', '成员'], rows: asArray(value.value).map((item, index) => [String(index + 1), text(item)]) }
+      return { headers: ['#', t("成员")], rows: asArray(value.value).map((item, index) => [String(index + 1), text(item)]) }
     case 'zset':
       return {
-        headers: ['成员', '分数'],
+        headers: [t("成员"), t("分数")],
         rows: asArray(value.value).map((item) => {
           const record = asRecord(item) ?? {}
           return [text(record.member), text(record.score)]
@@ -177,7 +178,7 @@ export function redisValueTable(value: RedisValue): RedisTable | null {
       }
     case 'stream':
       return {
-        headers: ['ID', '字段'],
+        headers: ['ID', t("字段")],
         rows: asArray(value.value).map((item) => {
           const entry = asArray(item)
           return [text(entry[0]), text(entry[1])]

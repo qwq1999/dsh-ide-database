@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * One table as a runnable .sql script: the CREATE statement followed by one
  * INSERT per row. Exported from the table tab so a single table can be moved to
@@ -25,10 +26,10 @@ function ddlBlock(ddl: string): string {
 
 export function tableDumpText(dump: TableDump): string {
   const name = dump.schema === '' ? dump.table : `${dump.schema}.${dump.table}`
-  const lines: string[] = [`-- ${name}`, '-- 由 dsh-ide-database 导出']
+  const lines: string[] = [`-- ${name}`, t("-- 由 dsh-ide-database 导出")]
   const ddl = dump.ddl === null ? '' : ddlBlock(dump.ddl)
   if (ddl === '') {
-    lines.push('-- 未能取到建表语句，只导出数据')
+    lines.push(t("-- 未能取到建表语句，只导出数据"))
   } else {
     lines.push('', ddl)
   }

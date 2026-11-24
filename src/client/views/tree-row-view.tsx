@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { memo, type CSSProperties, type DragEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
 import type { SchemaObject } from '../../shared/types'
@@ -103,10 +104,10 @@ function objectIcon(object: SchemaObject): ReactNode {
 }
 
 const toggleTitle = (row: TreeRow): string => {
-  if (row.kind === 'connection') return row.open ? '收起数据源' : '展开数据源'
-  if (row.kind === 'schema') return row.open ? '收起 Schema' : '展开 Schema'
-  if (row.kind === 'redis-db') return row.open ? '收起数据库' : '展开数据库'
-  return row.open ? `收起${row.label ?? ''}` : `展开${row.label ?? ''}`
+  if (row.kind === 'connection') return row.open ? t("收起数据源") : t("展开数据源")
+  if (row.kind === 'schema') return row.open ? t("收起 Schema") : t("展开 Schema")
+  if (row.kind === 'redis-db') return row.open ? t("收起数据库") : t("展开数据库")
+  return row.open ? t("收起{p1}", { p1: row.label ?? '' }) : t("展开{p1}", { p1: row.label ?? '' })
 }
 
 const rowTitle = (row: TreeRow): string | undefined => {
@@ -165,7 +166,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
           </span>
           {drawLabel(row)}
           {row.tag === undefined ? null : <Tag>{row.tag}</Tag>}
-          {row.readOnly === true ? <Tag tone="warn">只读</Tag> : null}
+          {row.readOnly === true ? <Tag tone="warn">{t("只读")}</Tag> : null}
           {row.cacheLabel === undefined ? null : <span className="dshdb-row-meta">{row.cacheLabel}</span>}
           {row.picker === undefined || row.connectionId === undefined ? null : (
             <RowPicker
@@ -182,7 +183,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
               className="dshdb-row-action dshdb-connect-action"
               role="button"
               tabIndex={0}
-              title={`连接 ${row.title?.split(' · ')[1] ?? ''}`}
+              title={t("连接 {p1}", { p1: row.title?.split(' · ')[1] ?? '' })}
               onClick={(event) => {
                 event.stopPropagation()
                 if (row.connectionId !== undefined) actions.connect(row.connectionId)
@@ -196,7 +197,8 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
                 }
               }}
             >
-              连接
+              
+              {t("连接")}
             </span>
           )}
           <StateDot
@@ -222,7 +224,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
             <DatabaseIcon size={13} />
           </span>
           {drawLabel(row)}
-          {row.system === true ? <Tag>系统</Tag> : null}
+          {row.system === true ? <Tag>{t("系统")}</Tag> : null}
           {row.loading === true ? <Loading bare /> : null}
           {drawMeta(row)}
         </>
@@ -242,7 +244,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
           {row.expandable ? (
             <RowToggle
               open={row.open}
-              title={row.open ? '收起对象' : '展开对象'}
+              title={row.open ? t("收起对象") : t("展开对象")}
               onToggle={() => actions.toggle(row)}
             />
           ) : (
@@ -294,7 +296,7 @@ function drawContent(row: TreeRow, actions: TreeRowActions, showComments: boolea
             <DatabaseIcon size={13} />
           </span>
           {drawLabel(row)}
-          {row.defaultDb === true ? <span className="dshdb-row-meta">默认</span> : null}
+          {row.defaultDb === true ? <span className="dshdb-row-meta">{t("默认")}</span> : null}
           {row.loading === true ? <Loading bare /> : null}
           {drawMeta(row)}
         </>

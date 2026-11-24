@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * Read-only dialog for one cell: the whole value in a monospace block, with a
  * copy button. The grid keeps cells to a single line, so long JSON and text
@@ -76,25 +77,26 @@ export function CellValueModal({ view, onClose }: CellValueModalProps): ReactEle
       : failure !== null
         ? `完整值读取失败：${failure}`
         : missing
-          ? '完整值已失效（数据库桥重启或缓存淘汰），重新执行查询后可以再次打开。'
+          ? t("完整值已失效（数据库桥重启或缓存淘汰），重新执行查询后可以再次打开。")
           : // Not started yet (effect has not run) or in progress: never flash
             // an error before the read has actually failed.
-            `结果只取回了前 ${String(CELL_TEXT_LIMIT / 1024)} KB，正在读取完整值…`
+            t("结果只取回了前 {p1} KB，正在读取完整值…", { p1: String(CELL_TEXT_LIMIT / 1024) })
 
   return (
     <Modal
       open
-      title={`${view.column} · 完整值`}
+      title={t("{p1} · 完整值", { p1: view.column })}
       onClose={onClose}
       width={640}
       footer={
         <>
           <div className="dshdb-modal-foot-spacer" />
           <Button size="sm" onClick={() => void copy()}>
-            {flash.copied ? '已复制' : '复制'}
+            {flash.copied ? t("已复制") : t("复制")}
           </Button>
           <Button size="sm" variant="primary" onClick={onClose}>
-            关闭
+            
+            {t("关闭")}
           </Button>
         </>
       }
@@ -104,12 +106,13 @@ export function CellValueModal({ view, onClose }: CellValueModalProps): ReactEle
           <span>{notice}</span>
           {loading || missing ? null : (
             <Button size="sm" onClick={retry}>
-              重试
+              
+              {t("重试")}
             </Button>
           )}
         </div>
       ) : null}
-      <pre className="dshdb-cellvalue" aria-label="单元格完整值">
+      <pre className="dshdb-cellvalue" aria-label={t("单元格完整值")}>
         {shown.text}
       </pre>
     </Modal>

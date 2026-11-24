@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type {
   ClientConnection,
   ObjectKind,
@@ -39,12 +40,12 @@ export interface FolderDefinition {
 }
 
 export const TREE_FOLDERS: FolderDefinition[] = [
-  { id: 'table', label: '表' },
-  { id: 'view', label: '视图' },
-  { id: 'routine', label: '例程' },
-  { id: 'sequence', label: '序列' },
-  { id: 'trigger', label: '触发器' },
-  { id: 'other', label: '其他' },
+  { id: 'table', label: t("表") },
+  { id: 'view', label: t("视图") },
+  { id: 'routine', label: t("例程") },
+  { id: 'sequence', label: t("序列") },
+  { id: 'trigger', label: t("触发器") },
+  { id: 'other', label: t("其他") },
 ]
 
 export function folderOf(kind: ObjectKind): FolderId {
@@ -331,19 +332,19 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
 
   const dbItems = Array.from({ length: state.redisDatabases[connection.id] ?? 16 }, (_, index) => ({
     id: String(index),
-    label: index === connection.redisDb ? `db${index}（默认）` : `db${index}`,
+    label: index === connection.redisDb ? t("db{p1}（默认）", { p1: index }) : `db${index}`,
   }))
   const picker: TreeRowPicker = redis
     ? {
-        title: '选择要展示的数据库',
-        allLabel: '所有数据库',
+        title: t("选择要展示的数据库"),
+        allLabel: t("所有数据库"),
         items: dbItems,
         visible: redisDbs.map(String),
         mode: 'redis-dbs',
       }
     : {
-        title: '选择要展示的架构',
-        allLabel: '所有架构',
+        title: t("选择要展示的架构"),
+        allLabel: t("所有架构"),
         items: allSchemas.map((schema) => ({ id: schema.name, label: schema.name })),
         visible: shownSchemas,
         mode: 'schemas',
@@ -361,12 +362,10 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
     connectionId: connection.id,
     label: connection.name,
     query: filter,
-    title: `${connection.name} · ${connection.host}:${connection.port}${
-      redis ? ` · db${connection.redisDb}` : ''
-    }${cachedStamp ? `\n离线可用 · 结构更新于 ${relativeTime(cachedStamp)}` : ''}`,
+    title: t("{p1} · {p2}:{p3}{p4}{p5}", { p1: connection.name, p2: connection.host, p3: connection.port, p4: redis ? ` · db${connection.redisDb}` : '', p5: cachedStamp ? t("\n离线可用 · 结构更新于 {p1}", { p1: relativeTime(cachedStamp) }) : '' }),
     tag: DIALECT_LABEL[connection.dialect],
     readOnly: connection.readOnly,
-    cacheLabel: !server && cachedStamp !== undefined && hasCachedStructure ? `缓存 ${relativeTime(cachedStamp)}` : undefined,
+    cacheLabel: !server && cachedStamp !== undefined && hasCachedStructure ? t("缓存 {p1}", { p1: relativeTime(cachedStamp) }) : undefined,
     picker,
     connecting,
     online: server !== undefined,
@@ -386,7 +385,7 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
       expandable: false,
       open: false,
       connectionId: connection.id,
-      label: connecting ? '正在连接…' : `连接到 ${connection.host}:${connection.port}`,
+      label: connecting ? t("正在连接…") : t("连接到 {p1}:{p2}", { p1: connection.host, p2: connection.port }),
       loading: connecting,
       connecting,
     })
@@ -398,9 +397,9 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
     return
   }
 
-  if (loading) note(rows, `${connection.id}#loading`, '正在加载 schema…', 2, true)
+  if (loading) note(rows, `${connection.id}#loading`, t("正在加载 schema…"), 2, true)
   if (!loading && server === undefined && hasCachedStructure) {
-    note(rows, `${connection.id}#offline`, `离线缓存 · ${relativeTime(cachedStamp ?? '')}，连接后自动更新`, 2)
+    note(rows, `${connection.id}#offline`, t("离线缓存 · {p1}，连接后自动更新", { p1: relativeTime(cachedStamp ?? '') }), 2)
   }
   // Distinguish "the picker hides every schema" from "the filter matched
   // none": the first has a fix at the row's picker, the second needs a
@@ -408,10 +407,10 @@ function appendConnection(context: BuildContext, connection: ClientConnection): 
   const pickerHidesAll =
     shownSchemas !== null && allSchemas.length > 0 && allSchemas.every((schema) => !shownSchemas.includes(schema.name))
   if (!loading && pickerHidesAll) {
-    note(rows, `${connection.id}#hidden`, '全部 Schema 已隐藏，使用行尾按钮选择显示的架构', 2)
+    note(rows, `${connection.id}#hidden`, t("全部 Schema 已隐藏，使用行尾按钮选择显示的架构"), 2)
   }
   if (!loading && schemas.length === 0 && !pickerHidesAll) {
-    note(rows, `${connection.id}#empty`, filter !== '' ? '没有匹配的 schema' : '没有 schema', 2)
+    note(rows, `${connection.id}#empty`, filter !== '' ? t("没有匹配的 schema") : t("没有 schema"), 2)
   }
   for (const schema of schemas) appendSchema(context, connection, schema)
 }
@@ -453,14 +452,14 @@ function appendSchema(context: BuildContext, connection: ClientConnection, schem
   if (!schemaExpanded) return
 
   if (objectLoading && objectList === undefined) {
-    note(rows, `${key}#loading`, '正在加载对象…', 3, true)
+    note(rows, `${key}#loading`, t("正在加载对象…"), 3, true)
   }
   if (
     !objectLoading &&
     objectList !== undefined &&
     TREE_FOLDERS.every((folder) => (buckets?.[folder.id].length ?? 0) === 0)
   ) {
-    note(rows, `${key}#empty`, filter !== '' ? '没有匹配的对象' : '没有表或视图', 3)
+    note(rows, `${key}#empty`, filter !== '' ? t("没有匹配的对象") : t("没有表或视图"), 3)
   }
   if (objectList === undefined) return
 
@@ -505,8 +504,8 @@ function appendSchema(context: BuildContext, connection: ClientConnection, schem
         pageKey: folderKey,
         label:
           pageWindow.hidden > OBJECT_PAGE
-            ? `再显示 ${OBJECT_PAGE} 个（还有 ${pageWindow.hidden} 个）`
-            : `显示剩余 ${pageWindow.hidden} 个`,
+            ? t("再显示 {p1} 个（还有 {p2} 个）", { p1: OBJECT_PAGE, p2: pageWindow.hidden })
+            : t("显示剩余 {p1} 个", { p1: pageWindow.hidden }),
       })
     }
   }
@@ -548,11 +547,11 @@ function appendObject(
   if (!open) return
 
   if (loading && description === undefined) {
-    note(rows, `${objectKey}#loading`, '正在读取结构…', 4, true)
+    note(rows, `${objectKey}#loading`, t("正在读取结构…"), 4, true)
     return
   }
   if (!loading && description === undefined) {
-    note(rows, `${objectKey}#offline`, '未连接数据源，连接后可查看结构', 4)
+    note(rows, `${objectKey}#offline`, t("未连接数据源，连接后可查看结构"), 4)
     return
   }
   if (description === undefined) return
@@ -573,7 +572,7 @@ function appendObject(
     connectionId: connection.id,
     schema: schema.name,
     object,
-    label: '列',
+    label: t("列"),
     meta: String(description.columns.length),
     count: description.columns.length,
   })
@@ -616,7 +615,7 @@ function appendObject(
       connectionId: connection.id,
       schema: schema.name,
       object,
-      label: '键',
+      label: t("键"),
       meta: String(keys.length),
       count: keys.length,
     })
@@ -634,7 +633,7 @@ function appendObject(
           connectionId: connection.id,
           schema: schema.name,
           object,
-          label: index.primary ? '主键' : index.name,
+          label: index.primary ? t("主键") : index.name,
           meta: index.columns.join(', '),
         })
       }
@@ -658,7 +657,7 @@ function appendObject(
       connectionId: connection.id,
       schema: schema.name,
       object,
-      label: '索引',
+      label: t("索引"),
       meta: String(description.indexes.length),
       count: description.indexes.length,
     })
@@ -692,7 +691,7 @@ function appendRedis(
 ): void {
   const { state, filter, rows } = context
   if (visibleDbs.length === 0) {
-    note(rows, `${connection.id}#redis-empty`, '未选择数据库，使用行尾的数据库按钮选择', 2)
+    note(rows, `${connection.id}#redis-empty`, t("未选择数据库，使用行尾的数据库按钮选择"), 2)
     return
   }
   const keysByDb = state.redisKeys[connection.id]
@@ -723,17 +722,17 @@ function appendRedis(
       db,
       label: `db${db}`,
       mono: true,
-      title: `Redis 逻辑库 db${db}${db === connection.redisDb ? '（默认）' : ''}`,
+      title: t("Redis 逻辑库 db{p1}{p2}", { p1: db, p2: db === connection.redisDb ? t("（默认）") : '' }),
       defaultDb: db === connection.redisDb,
       loading,
       online,
-      meta: !loading && keys !== undefined ? `${keys.length} 个键` : undefined,
+      meta: !loading && keys !== undefined ? t("{p1} 个键", { p1: keys.length }) : undefined,
     })
 
     if (!open) continue
 
     if (keys === undefined && loading) {
-      note(rows, `${nodeKey}#loading`, '正在扫描键…', 2, true)
+      note(rows, `${nodeKey}#loading`, t("正在扫描键…"), 2, true)
     }
     if (keys === undefined && !loading) {
       rows.push({
@@ -748,11 +747,11 @@ function appendRedis(
         action: 'scan',
         connectionId: connection.id,
         db,
-        label: '扫描键',
+        label: t("扫描键"),
       })
     }
     if (keys !== undefined && list.length === 0) {
-      note(rows, `${nodeKey}#empty`, filter !== '' ? '没有匹配的键' : '没有键', 2)
+      note(rows, `${nodeKey}#empty`, filter !== '' ? t("没有匹配的键") : t("没有键"), 2)
     }
     for (const key of list) {
       rows.push({
@@ -789,7 +788,7 @@ function appendRedis(
         connectionId: connection.id,
         db,
         loading,
-        label: loading ? '正在加载…' : '加载更多键',
+        label: loading ? t("正在加载…") : t("加载更多键"),
       })
     }
   }

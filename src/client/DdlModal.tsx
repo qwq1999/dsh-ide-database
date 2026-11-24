@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 /**
  * Read-only dialog for one DDL statement (usually CREATE TABLE), with a copy
  * button. The table tab opens it so the structure is one click away without
@@ -39,10 +40,11 @@ export function DdlModal({ title, text, warnings = [], onClose }: DdlModalProps)
               void copyText(text).then((ok) => flash.flash(ok))
             }}
           >
-            {flash.copied ? '已复制' : '复制'}
+            {flash.copied ? t("已复制") : t("复制")}
           </Button>
           <Button size="sm" variant="primary" onClick={onClose}>
-            关闭
+            
+            {t("关闭")}
           </Button>
         </>
       }
@@ -52,7 +54,7 @@ export function DdlModal({ title, text, warnings = [], onClose }: DdlModalProps)
           {warnings.join('；')}
         </p>
       ) : null}
-      <pre className="dshdb-cellvalue" aria-label="建表语句">
+      <pre className="dshdb-cellvalue" aria-label={t("建表语句")}>
         {text}
       </pre>
     </Modal>

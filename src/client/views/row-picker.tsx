@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useCallback, useRef, useState, type ReactElement } from 'react'
 
 import { ColumnsIcon } from '../icons'
@@ -80,7 +81,7 @@ export function RowPicker({
           <label className="dshdb-picker-item dshdb-picker-all">
             <input type="checkbox" checked={allVisible} onChange={() => onToggleAll(!allVisible)} />
             <span>{allLabel}</span>
-            <em>添加模式</em>
+            <em>{t("添加模式")}</em>
           </label>
           {items.length > 5 ? (
             <input
@@ -99,7 +100,7 @@ export function RowPicker({
           ) : null}
           <div className="dshdb-picker-scroll">
             {shown.length === 0 ? (
-              <div className="dshdb-picker-empty">没有匹配的{noun}</div>
+              <div className="dshdb-picker-empty">{t("没有匹配的")}{noun}</div>
             ) : (
               shown.map((item) => (
                 <label key={item.id} className="dshdb-picker-item">
@@ -113,7 +114,7 @@ export function RowPicker({
               ))
             )}
           </div>
-          <div className="dshdb-picker-hint">勾选即生效，点击空白处关闭</div>
+          <div className="dshdb-picker-hint">{t("勾选即生效，点击空白处关闭")}</div>
         </div>
       ) : null}
     </span>

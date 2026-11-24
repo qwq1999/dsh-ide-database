@@ -1,3 +1,4 @@
+import { t } from './i18n'
 /**
  * One table's data in its own right Sidebar tab, IDEA style: a WHERE box, an
  * ORDER BY box, a result grid, and a pager under it.
@@ -212,7 +213,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
   const noteCopied = useCallback(
     (label: string) =>
       (ok: boolean): void => {
-        setExportNote(ok ? `${label} 已复制` : '复制失败：这个环境不允许访问剪贴板')
+        setExportNote(ok ? t("{p1} 已复制", { p1: label }) : t("复制失败：这个环境不允许访问剪贴板"))
       },
     [],
   )
@@ -362,8 +363,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       try {
         const status = await api.status()
         const found = status.config.connections.find((item) => item.id === params.connectionId)
-        if (found === undefined) throw new ApiError('not-found', '该数据源已不存在，请重新连接后再打开数据表')
-        if (found.dialect === 'redis') throw new ApiError('unsupported', '数据表只能在关系型数据源中打开')
+        if (found === undefined) throw new ApiError('not-found', t("该数据源已不存在，请重新连接后再打开数据表"))
+        if (found.dialect === 'redis') throw new ApiError('unsupported', t("数据表只能在关系型数据源中打开"))
         if (cancelled) return
         setConnection(found)
         await load(found, { page: 0, size: pageSize, where: '', orderBy: '', recount: true })
@@ -436,34 +437,34 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         isBinaryType(column.typeName, connection?.dialect) ||
         (index >= 0 && rows.some((row) => isBinaryCell(column, row[index] ?? null, connection?.dialect)))
       return [
-        { label: '按此列升序', disabled: active === 'asc', run: () => sortBy(column, 'asc') },
-        { label: '按此列降序', disabled: active === 'desc', run: () => sortBy(column, 'desc') },
-        { label: '清除排序', disabled: activeSort === undefined, run: clearSort },
-        { label: `复制列名「${column.name}」`, run: () => void copyText(column.name).then(noteCopied('列名')) },
+        { label: t("按此列升序"), disabled: active === 'asc', run: () => sortBy(column, 'asc') },
+        { label: t("按此列降序"), disabled: active === 'desc', run: () => sortBy(column, 'desc') },
+        { label: t("清除排序"), disabled: activeSort === undefined, run: clearSort },
+        { label: t("复制列名「{p1}」", { p1: column.name }), run: () => void copyText(column.name).then(noteCopied(t("列名"))) },
         {
-          label: `复制本列值（${rows.length} 行）`,
+          label: t("复制本列值（{p1} 行）", { p1: rows.length }),
           disabled: rows.length === 0 || index < 0,
-          run: () => void copyText(columnValues(rows, index)).then(noteCopied('本列值')),
+          run: () => void copyText(columnValues(rows, index)).then(noteCopied(t("本列值"))),
         },
         {
-          label: binary ? '复制为 IN 列表（二进制列无法匹配）' : '复制为 IN 列表',
+          label: binary ? t("复制为 IN 列表（二进制列无法匹配）") : t("复制为 IN 列表"),
           disabled: rows.length === 0 || index < 0 || binary,
-          run: () => void copyText(inListOf(connection?.dialect ?? 'mysql', rows, index, column)).then(noteCopied('IN 列表')),
+          run: () => void copyText(inListOf(connection?.dialect ?? 'mysql', rows, index, column)).then(noteCopied(t("IN 列表"))),
         },
         {
-          label: '复制本列（逗号分隔）',
+          label: t("复制本列（逗号分隔）"),
           disabled: rows.length === 0 || index < 0,
-          run: () => void copyText(commaValues(rows, index)).then(noteCopied('逗号分隔')),
+          run: () => void copyText(commaValues(rows, index)).then(noteCopied(t("逗号分隔"))),
         },
         {
-          label: '复制全部列名',
+          label: t("复制全部列名"),
           disabled: displayColumns.length === 0,
-          run: () => void copyText(columnNames(connection?.dialect ?? 'mysql', displayColumns)).then(noteCopied('全部列名')),
+          run: () => void copyText(columnNames(connection?.dialect ?? 'mysql', displayColumns)).then(noteCopied(t("全部列名"))),
         },
         {
-          label: `复制查询语句（${displayColumns.length} 列）`,
+          label: t("复制查询语句（{p1} 列）", { p1: displayColumns.length }),
           disabled: displayColumns.length === 0,
-          run: () => void copyText(selectColumnsSql(connection?.dialect ?? 'mysql', params.schema, params.table, displayColumns)).then(noteCopied('查询语句')),
+          run: () => void copyText(selectColumnsSql(connection?.dialect ?? 'mysql', params.schema, params.table, displayColumns)).then(noteCopied(t("查询语句"))),
         },
         {
           label: `隐藏列「${column.name}」`,
@@ -471,12 +472,12 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           run: () => setHiddenColumns((current) => toggleHidden(current, column.name)),
         },
         {
-          label: '只看这一列',
+          label: t("只看这一列"),
           disabled: displayColumns.length <= 1,
           run: () => setHiddenColumns(onlyColumn(displayColumns, column.name)),
         },
         {
-          label: hiddenCount === 0 ? '显示全部列' : `显示全部列（已隐藏 ${hiddenCount} 列）`,
+          label: hiddenCount === 0 ? t("显示全部列") : t("显示全部列（已隐藏 {p1} 列）", { p1: hiddenCount }),
           disabled: hiddenCount === 0,
           run: () => setHiddenColumns(null),
         },
@@ -527,7 +528,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
     try {
       const result = await api.ddl(params.connectionId, params.schema, params.table, objectKind)
       setDdl({
-        title: `${params.schema}.${params.table} 的${objectKind === 'view' ? '视图定义' : '建表语句'}`,
+        title: t("{p1}.{p2} 的{p3}", { p1: params.schema, p2: params.table, p3: objectKind === 'view' ? t("视图定义") : t("建表语句") }),
         text: result.ddl,
         warnings: result.warnings,
       })
@@ -552,19 +553,19 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       const binary = isBinaryCell(cell.column, cell.value, connection?.dialect)
       return [
             {
-              label: '查看完整值',
+              label: t("查看完整值"),
               run: () => setCellView(cellValueView(cell.column.name, cell.value)),
             },
             {
-              label: '复制单元格值',
-              run: () => void copyText(cellCopyText(cell.value)).then(noteCopied('单元格值')),
+              label: t("复制单元格值"),
+              run: () => void copyText(cellCopyText(cell.value)).then(noteCopied(t("单元格值"))),
             },
             {
-              label: `复制整行（${displayColumns.length} 列，制表符分隔）`,
-              run: () => void copyText(rowToTsv(displayColumns, displayRows[cell.rowIndex] ?? cell.row)).then(noteCopied('整行')),
+              label: t("复制整行（{p1} 列，制表符分隔）", { p1: displayColumns.length }),
+              run: () => void copyText(rowToTsv(displayColumns, displayRows[cell.rowIndex] ?? cell.row)).then(noteCopied(t("整行"))),
             },
             {
-              label: '复制 INSERT 语句',
+              label: t("复制 INSERT 语句"),
               run: () => {
                 if (connection === null) return
                 const full = displayRows[cell.rowIndex] ?? cell.row
@@ -572,15 +573,15 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
               },
             },
             {
-              label: binary ? '复制 WHERE 条件（二进制值无法匹配）' : '复制 WHERE 条件',
+              label: binary ? t("复制 WHERE 条件（二进制值无法匹配）") : t("复制 WHERE 条件"),
               disabled: binary,
               run: () => {
                 if (connection === null) return
-                void copyText(`WHERE ${cellWhere(connection.dialect, cell.column, cell.value)}`).then(noteCopied('WHERE 条件'))
+                void copyText(`WHERE ${cellWhere(connection.dialect, cell.column, cell.value)}`).then(noteCopied(t("WHERE 条件")))
               },
             },
             {
-              label: '按此列分组计数',
+              label: t("按此列分组计数"),
               run: () => {
                 if (connection === null) return
                 openConsoleTab({
@@ -590,7 +591,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
               },
             },
             {
-              label: binary ? '在控制台按该值查询（二进制值无法匹配）' : '在控制台按该值查询',
+              label: binary ? t("在控制台按该值查询（二进制值无法匹配）") : t("在控制台按该值查询"),
               disabled: binary,
               run: () => {
                 if (connection === null) return
@@ -602,7 +603,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
               },
             },
             {
-              label: binary ? '按此值筛选（二进制值无法匹配）' : '按此值筛选',
+              label: binary ? t("按此值筛选（二进制值无法匹配）") : t("按此值筛选"),
               disabled: binary,
               run: () => {
                 setFiltersOpen(true)
@@ -613,7 +614,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
               },
             },
             {
-              label: `取消「${cell.column.name}」列的筛选`,
+              label: t("取消「{p1}」列的筛选", { p1: cell.column.name }),
               disabled: columnFilter(filters, cell.column.name) === undefined,
               run: () => {
                 // Pass the cleared filters explicitly: `apply` closes over the
@@ -758,7 +759,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       limit: EXPORT_LIMIT,
       batch,
       cancelled: () => exportCancelled.current,
-      onProgress: (count) => setExportNote(`${label} 正在取 ${formatCount(count)} 行…`),
+      onProgress: (count) => setExportNote(t("{p1} 正在取 {p2} 行…", { p1: label, p2: formatCount(count) })),
       fetch: async ({ offset }) => {
         const sql = `SELECT * FROM ${from}${whereSql}${orderSql} ${pageClause(dialect, batch, offset)}`
         const result = await runSql(params.connectionId, sql, batch)
@@ -789,7 +790,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       if (scope === 'all') {
         const collected = await collectAllRows(format.toUpperCase())
         if (exportCancelled.current) {
-          setExportNote(`${format.toUpperCase()} 导出已取消`)
+          setExportNote(t("{p1} 导出已取消", { p1: format.toUpperCase() }))
           setTimeout(() => setExportNote(''), 5000)
           return
         }
@@ -804,7 +805,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         rows: await expandRows(exportColumns, exportData),
       })
       downloadText(exportFilename(params.schema, params.table, format), payload.mime, payload.text)
-      setExportNote(`${format.toUpperCase()} 已导出 ${formatCount(exportData.length)} 行`)
+      setExportNote(t("{p1} 已导出 {p2} 行", { p1: format.toUpperCase(), p2: formatCount(exportData.length) }))
       setTimeout(() => setExportNote(''), 5000)
     } catch (caught) {
       setError(failureText(caught))
@@ -856,7 +857,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       rows: await expandRows(displayColumns, picked),
     })
     downloadText(exportFilename(params.schema, params.table, format), payload.mime, payload.text)
-    setExportNote(`${format.toUpperCase()} 已导出 ${picked.length} 行`)
+    setExportNote(t("{p1} 已导出 {p2} 行", { p1: format.toUpperCase(), p2: picked.length }))
     setTimeout(() => setExportNote(''), 5000)
     setSelectedRows(new Set())
   }
@@ -869,9 +870,9 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
     setExportOpen(false)
     exportCancelled.current = false
     try {
-      const collected = await collectAllRows('脚本')
+      const collected = await collectAllRows(t("脚本"))
       if (exportCancelled.current) {
-        setExportNote('脚本导出已取消')
+        setExportNote(t("脚本导出已取消"))
         setTimeout(() => setExportNote(''), 5000)
         return
       }
@@ -893,7 +894,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         rows: await expandRows(dumpColumns, orderRows(collected.rows, order)),
       })
       downloadText(exportFilename(params.schema, params.table, 'sql'), 'application/sql', text)
-      setExportNote(`SQL 已导出 ${formatCount(collected.rows.length)} 行`)
+      setExportNote(t("SQL 已导出 {p1} 行", { p1: formatCount(collected.rows.length) }))
       setTimeout(() => setExportNote(''), 5000)
     } catch (caught) {
       setError(failureText(caught))
@@ -921,11 +922,13 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                     void load(last.found, last.target)
                   }}
                 >
-                  重试
+                  
+                  {t("重试")}
                 </Button>
               ) : null}
-              <Button size="sm" variant="ghost" title="复制错误信息" onClick={() => void copyText(failureMessage(error))}>
-                复制
+              <Button size="sm" variant="ghost" title={t("复制错误信息")} onClick={() => void copyText(failureMessage(error))}>
+                
+                {t("复制")}
               </Button>
             </>
           }
@@ -959,39 +962,39 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
   const exportGroups: MenuGroupSpec[] = [
     {
       id: 'page',
-      label: '导出当前页',
+      label: t("导出当前页"),
       leaves: [
-        { id: 'page-csv', label: `当前页 CSV（${formatCount(rows.length)} 行）`, onSelect: () => void exportRows('csv', 'page') },
-        { id: 'page-json', label: `当前页 JSON（${formatCount(rows.length)} 行）`, onSelect: () => void exportRows('json', 'page') },
-        { id: 'page-sql', label: `当前页 SQL（${formatCount(rows.length)} 行）`, onSelect: () => void exportRows('sql', 'page') },
-        { id: 'page-md', label: `当前页 Markdown（${formatCount(rows.length)} 行）`, onSelect: () => void exportRows('md', 'page') },
+        { id: 'page-csv', label: t("当前页 CSV（{p1} 行）", { p1: formatCount(rows.length) }), onSelect: () => void exportRows('csv', 'page') },
+        { id: 'page-json', label: t("当前页 JSON（{p1} 行）", { p1: formatCount(rows.length) }), onSelect: () => void exportRows('json', 'page') },
+        { id: 'page-sql', label: t("当前页 SQL（{p1} 行）", { p1: formatCount(rows.length) }), onSelect: () => void exportRows('sql', 'page') },
+        { id: 'page-md', label: t("当前页 Markdown（{p1} 行）", { p1: formatCount(rows.length) }), onSelect: () => void exportRows('md', 'page') },
       ],
     },
     ...(selectedRows.size > 0
       ? [
           {
             id: 'selected',
-            label: '导出已选',
+            label: t("导出已选"),
             leaves: [
-              { id: 'selected-csv', label: `已选 CSV（${selectedRows.size} 行）`, onSelect: () => exportSelected('csv') },
-              { id: 'selected-json', label: `已选 JSON（${selectedRows.size} 行）`, onSelect: () => exportSelected('json') },
-              { id: 'selected-sql', label: `已选 SQL（${selectedRows.size} 行）`, onSelect: () => exportSelected('sql') },
-              { id: 'selected-md', label: `已选 Markdown（${selectedRows.size} 行）`, onSelect: () => exportSelected('md') },
+              { id: 'selected-csv', label: t("已选 CSV（{p1} 行）", { p1: selectedRows.size }), onSelect: () => exportSelected('csv') },
+              { id: 'selected-json', label: t("已选 JSON（{p1} 行）", { p1: selectedRows.size }), onSelect: () => exportSelected('json') },
+              { id: 'selected-sql', label: t("已选 SQL（{p1} 行）", { p1: selectedRows.size }), onSelect: () => exportSelected('sql') },
+              { id: 'selected-md', label: t("已选 Markdown（{p1} 行）", { p1: selectedRows.size }), onSelect: () => exportSelected('md') },
             ],
           },
         ]
       : []),
     {
       id: 'copy-page',
-      label: '复制当前页',
+      label: t("复制当前页"),
       leaves: [
-        { id: 'copy-page-md', label: '复制当前页 Markdown', onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toMarkdown(displayColumns, expanded))).then(noteCopied('Markdown')) },
-        { id: 'copy-page-csv', label: '复制当前页 CSV', onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toCsv(displayColumns, expanded))).then(noteCopied('CSV')) },
-        { id: 'copy-page-tsv', label: '复制当前页 TSV', onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toTsv(displayColumns, expanded))).then(noteCopied('TSV')) },
-        { id: 'copy-page-json', label: '复制当前页 JSON', onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toJson(displayColumns, expanded))).then(noteCopied('JSON')) },
+        { id: 'copy-page-md', label: t("复制当前页 Markdown"), onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toMarkdown(displayColumns, expanded))).then(noteCopied('Markdown')) },
+        { id: 'copy-page-csv', label: t("复制当前页 CSV"), onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toCsv(displayColumns, expanded))).then(noteCopied('CSV')) },
+        { id: 'copy-page-tsv', label: t("复制当前页 TSV"), onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toTsv(displayColumns, expanded))).then(noteCopied('TSV')) },
+        { id: 'copy-page-json', label: t("复制当前页 JSON"), onSelect: () => void expandRows(displayColumns, displayRows).then((expanded) => copyText(toJson(displayColumns, expanded))).then(noteCopied('JSON')) },
         {
           id: 'copy-page-sql',
-          label: '复制当前页 SQL',
+          label: t("复制当前页 SQL"),
           onSelect: () =>
             void expandRows(displayColumns, displayRows).then((expanded) => copyText(insertStatements(connection?.dialect ?? 'mysql', params.schema, params.table, displayColumns, expanded))).then(noteCopied('SQL')),
         },
@@ -1001,25 +1004,25 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       ? [
           {
             id: 'copy-selected',
-            label: '复制已选',
+            label: t("复制已选"),
             leaves: [
-              { id: 'copy-selected-md', label: '复制已选 Markdown', onSelect: () => copySelected('md') },
-              { id: 'copy-selected-csv', label: '复制已选 CSV', onSelect: () => copySelected('csv') },
-              { id: 'copy-selected-tsv', label: '复制已选 TSV', onSelect: () => copySelected('tsv') },
-              { id: 'copy-selected-json', label: '复制已选 JSON', onSelect: () => copySelected('json') },
-              { id: 'copy-selected-sql', label: '复制已选 SQL', onSelect: () => copySelected('sql') },
+              { id: 'copy-selected-md', label: t("复制已选 Markdown"), onSelect: () => copySelected('md') },
+              { id: 'copy-selected-csv', label: t("复制已选 CSV"), onSelect: () => copySelected('csv') },
+              { id: 'copy-selected-tsv', label: t("复制已选 TSV"), onSelect: () => copySelected('tsv') },
+              { id: 'copy-selected-json', label: t("复制已选 JSON"), onSelect: () => copySelected('json') },
+              { id: 'copy-selected-sql', label: t("复制已选 SQL"), onSelect: () => copySelected('sql') },
             ],
           },
         ]
       : []),
     {
       id: 'all',
-      label: '导出全部',
+      label: t("导出全部"),
       leaves: [
-        { id: 'all-csv', label: '全部 CSV', onSelect: () => void exportRows('csv', 'all') },
-        { id: 'all-json', label: '全部 JSON', onSelect: () => void exportRows('json', 'all') },
-        { id: 'all-sql', label: '全部 SQL', onSelect: () => void exportRows('sql', 'all') },
-        { id: 'all-md', label: '全部 Markdown', onSelect: () => void exportRows('md', 'all') },
+        { id: 'all-csv', label: t("全部 CSV"), onSelect: () => void exportRows('csv', 'all') },
+        { id: 'all-json', label: t("全部 JSON"), onSelect: () => void exportRows('json', 'all') },
+        { id: 'all-sql', label: t("全部 SQL"), onSelect: () => void exportRows('sql', 'all') },
+        { id: 'all-md', label: t("全部 Markdown"), onSelect: () => void exportRows('md', 'all') },
       ],
     },
   ]
@@ -1032,8 +1035,9 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           {params.table}
         </span>
         {connection?.readOnly === true ? (
-          <Tag tone="warn" title="这条连接是只读的，写语句会被拒绝">
-            只读
+          <Tag tone="warn" title={t("这条连接是只读的，写语句会被拒绝")}>
+            
+            {t("只读")}
           </Tag>
         ) : null}
         <span className="dshdb-qbar-spacer" />
@@ -1044,20 +1048,21 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           <button
             type="button"
             className="dshdb-pager-btn"
-            title="停止导出，已取到的行不会写入文件"
+            title={t("停止导出，已取到的行不会写入文件")}
             onClick={() => {
               exportCancelled.current = true
             }}
           >
-            取消
+            
+            {t("取消")}
           </button>
         ) : null}
         <span className="dshdb-menu-wrap" ref={exportAnchor}>
           <button
             type="button"
             className={`dshdb-pager-btn${exportOpen ? ' dshdb-pager-btn-active' : ''}`}
-            title="导出结果"
-            aria-label="导出结果"
+            title={t("导出结果")}
+            aria-label={t("导出结果")}
             aria-expanded={exportOpen}
             onClick={() => setExportOpen((open) => !open)}
             disabled={loading || exporting || rows.length === 0}
@@ -1067,7 +1072,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           {exportOpen ? (
             <MenuGroupList
               groups={exportGroups}
-              extra={{ id: 'dump', label: '整表脚本', onSelect: () => void exportDump() }}
+              extra={{ id: 'dump', label: t("整表脚本"), onSelect: () => void exportDump() }}
               onClose={() => setExportOpen(false)}
             />
           ) : null}
@@ -1075,8 +1080,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className={`dshdb-pager-btn${filtersOpen ? ' dshdb-pager-btn-active' : ''}`}
-          title={filtersOpen ? '关闭列筛选' : '按列筛选（也可点击单元格按值筛选）'}
-          aria-label="列筛选"
+          title={filtersOpen ? t("关闭列筛选") : t("按列筛选（也可点击单元格按值筛选）")}
+          aria-label={t("列筛选")}
           aria-pressed={filtersOpen}
           onClick={() => {
             setFiltersOpen((open) => {
@@ -1093,8 +1098,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="在查询控制台打开这个表"
-          aria-label="在查询控制台打开"
+          title={t("在查询控制台打开这个表")}
+          aria-label={t("在查询控制台打开")}
           onClick={() => {
             const target = connection
             if (target === null) return
@@ -1111,8 +1116,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         </button>
         <select
           className="dshdb-input dshdb-qfilter-input"
-          aria-label="自动刷新"
-          title="定时重新查询当前页"
+          aria-label={t("自动刷新")}
+          title={t("定时重新查询当前页")}
           value={autoMs}
           onChange={(event) => {
             const next = Number(event.target.value)
@@ -1120,16 +1125,16 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
             writeNumber(AUTO_REFRESH_KEY, next)
           }}
         >
-          <option value={0}>不自动刷新</option>
-          <option value={5000}>每 5 秒刷新</option>
-          <option value={10000}>每 10 秒刷新</option>
-          <option value={30000}>每 30 秒刷新</option>
+          <option value={0}>{t("不自动刷新")}</option>
+          <option value={5000}>{t("每 5 秒刷新")}</option>
+          <option value={10000}>{t("每 10 秒刷新")}</option>
+          <option value={30000}>{t("每 30 秒刷新")}</option>
         </select>
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="查看建表语句"
-          aria-label="查看建表语句"
+          title={t("查看建表语句")}
+          aria-label={t("查看建表语句")}
           onClick={() => void openDdl()}
           disabled={ddlBusy}
         >
@@ -1138,8 +1143,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="刷新"
-          aria-label="刷新"
+          title={t("刷新")}
+          aria-label={t("刷新")}
           onClick={() => apply({ recount: true })}
           disabled={loading}
         >
@@ -1152,10 +1157,10 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <input
           ref={whereRef}
           className="dshdb-input dshdb-qfilter-input"
-          placeholder="过滤条件，例如 ID > 10 AND BCH = '6084'"
-          aria-label="过滤条件"
+          placeholder={t("过滤条件，例如 ID > 10 AND BCH = '6084'")}
+          aria-label={t("过滤条件")}
           list={columnsListId}
-          title={`${shortcutLabel('table.where')} 聚焦这里`}
+          title={t("{p1} 聚焦这里", { p1: shortcutLabel('table.where') })}
           value={whereText}
           spellCheck={false}
           onChange={(event) => setWhereText(event.target.value)}
@@ -1171,8 +1176,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           <button
             type="button"
             className="dshdb-row-action"
-            title="清空过滤条件"
-            aria-label="清空过滤条件"
+            title={t("清空过滤条件")}
+            aria-label={t("清空过滤条件")}
             onClick={() => {
               setWhereText('')
               apply({ where: '', page: 0 })
@@ -1184,8 +1189,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <span className="dshdb-qfilter-label">ORDER BY</span>
         <input
           className="dshdb-input dshdb-qfilter-input dshdb-qfilter-order"
-          placeholder="排序列，例如 ID DESC"
-          aria-label="排序列"
+          placeholder={t("排序列，例如 ID DESC")}
+          aria-label={t("排序列")}
           list={columnsListId}
           value={orderText}
           spellCheck={false}
@@ -1202,8 +1207,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           <button
             type="button"
             className="dshdb-row-action"
-            title="清空排序"
-            aria-label="清空排序"
+            title={t("清空排序")}
+            aria-label={t("清空排序")}
             onClick={() => {
               setOrderText('')
               apply({ orderBy: '', page: 0 })
@@ -1220,8 +1225,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="应用查询条件"
-          aria-label="应用查询条件"
+          title={t("应用查询条件")}
+          aria-label={t("应用查询条件")}
           onClick={() => apply({ where: whereText, orderBy: orderText, page: 0 })}
           disabled={loading}
         >
@@ -1244,10 +1249,12 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                   void load(last.found, last.target)
                 }}
               >
-                重试
+                
+                {t("重试")}
               </Button>
-              <Button size="sm" variant="ghost" title="复制错误信息" onClick={() => void copyText(failureMessage(error))}>
-                复制
+              <Button size="sm" variant="ghost" title={t("复制错误信息")} onClick={() => void copyText(failureMessage(error))}>
+                
+                {t("复制")}
               </Button>
             </>
           }
@@ -1261,8 +1268,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <div className="dshdb-grid-wrap">
           <EmptyState
             icon={<TableIcon size={22} />}
-            title={conditioned ? '没有匹配的行' : '这张表还没有数据'}
-            description={conditioned ? sqlText : '表里一行数据都没有'}
+            title={conditioned ? t("没有匹配的行") : t("这张表还没有数据")}
+            description={conditioned ? sqlText : t("表里一行数据都没有")}
             actions={
               conditioned ? (
                 <Button
@@ -1278,9 +1285,10 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                     // the filter row closed no debounce effect re-runs to fix it).
                     apply({ where: '', orderBy: '', page: 0 }, {})
                   }}
-                  title="清掉过滤条件、列筛选与排序再查一次"
+                  title={t("清掉过滤条件、列筛选与排序再查一次")}
                 >
-                  清空条件
+                  
+                  {t("清空条件")}
                 </Button>
               ) : undefined
             }
@@ -1288,7 +1296,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         </div>
       ) : (
         <DataGrid
-          label="表数据"
+          label={t("表数据")}
           columns={shownColumns}
           rows={shownRows}
           offset={offset}
@@ -1315,7 +1323,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                 <th className="dshdb-select-cell" />
                 <th className="dshdb-num">
                   {activeFilterCount > 0 ? (
-                    <button type="button" className="dshdb-row-action" title="清除所有列筛选" aria-label="清除列筛选" onClick={clearColumnFilters}>
+                    <button type="button" className="dshdb-row-action" title={t("清除所有列筛选")} aria-label={t("清除列筛选")} onClick={clearColumnFilters}>
                       ×
                     </button>
                   ) : null}
@@ -1331,9 +1339,9 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                       <span className={`dshdb-filter-box${cleared ? '' : ' dshdb-filter-box-active'}`}>
                         <input
                           className="dshdb-filter-input"
-                          placeholder={binary ? '二进制列' : filter?.op === 'isnull' ? 'NULL' : '包含…'}
-                          aria-label={`筛选 ${column.name}`}
-                          title={binary ? '二进制列不能按文本筛选' : filter?.op === 'isnull' ? '等于 NULL' : `按 ${column.name} 筛选（包含匹配）`}
+                          placeholder={binary ? t("二进制列") : filter?.op === 'isnull' ? 'NULL' : t("包含…")}
+                          aria-label={t("筛选 {p1}", { p1: column.name })}
+                          title={binary ? t("二进制列不能按文本筛选") : filter?.op === 'isnull' ? t("等于 NULL") : t("按 {p1} 筛选（包含匹配）", { p1: column.name })}
                           value={filter?.op === 'isnull' ? '' : filter?.text ?? ''}
                           disabled={binary}
                           spellCheck={false}
@@ -1349,7 +1357,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
                           <button
                             type="button"
                             className="dshdb-filter-clear"
-                            aria-label={`清除 ${column.name} 的筛选`}
+                            aria-label={t("清除 {p1} 的筛选", { p1: column.name })}
                             onClick={() => {
                               const next = withColumnFilter(filters, column.name, undefined)
                               setFilters(next)
@@ -1380,7 +1388,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
       )}
 
       <div className="dshdb-pager">
-        {loading ? <Tag tone="business">查询中</Tag> : null}
+        {loading ? <Tag tone="business">{t("查询中")}</Tag> : null}
         {sqlText !== '' ? (
           <>
             <span className="dshdb-pager-sql" title={sqlText}>
@@ -1389,8 +1397,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
             <button
               type="button"
               className="dshdb-pager-btn"
-              title="复制实际执行的 SQL"
-              aria-label="复制 SQL"
+              title={t("复制实际执行的 SQL")}
+              aria-label={t("复制 SQL")}
               onClick={() => void copyText(sqlText)}
             >
               <CopyIcon size={12} />
@@ -1401,8 +1409,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="第一页"
-          aria-label="第一页"
+          title={t("第一页")}
+          aria-label={t("第一页")}
           onClick={() => apply({ page: 0 })}
           disabled={!hasPrevious || loading}
         >
@@ -1411,8 +1419,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="上一页"
-          aria-label="上一页"
+          title={t("上一页")}
+          aria-label={t("上一页")}
           onClick={() => apply({ page: Math.max(page - 1, 0) })}
           disabled={!hasPrevious || loading}
         >
@@ -1427,8 +1435,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
             type="number"
             min={1}
             inputMode="numeric"
-            aria-label="页码"
-            title="输入页码后回车跳到该页"
+            aria-label={t("页码")}
+            title={t("输入页码后回车跳到该页")}
             value={pageDraft}
             disabled={loading}
             onChange={(event) => setPageDraft(event.target.value)}
@@ -1442,7 +1450,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         </span>
         <select
           className="dshdb-select dshdb-select-inline dshdb-pager-size"
-          aria-label="每页行数"
+          aria-label={t("每页行数")}
           value={String(pageSize)}
           disabled={loading}
           onChange={(event) => {
@@ -1459,14 +1467,14 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
           ))}
         </select>
         {countUnknown ? (
-          <Tag tone="warn" title="行数统计失败（可能是权限或超时），页码只能按已取到的行数往后翻">行数未知</Tag>
+          <Tag tone="warn" title={t("行数统计失败（可能是权限或超时），页码只能按已取到的行数往后翻")}>{t("行数未知")}</Tag>
         ) : null}
         <span className="dshdb-pager-total">{totalText}</span>
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="下一页"
-          aria-label="下一页"
+          title={t("下一页")}
+          aria-label={t("下一页")}
           onClick={() => apply({ page: page + 1 })}
           disabled={!hasNext || loading}
         >
@@ -1475,8 +1483,8 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
         <button
           type="button"
           className="dshdb-pager-btn"
-          title="最后一页"
-          aria-label="最后一页"
+          title={t("最后一页")}
+          aria-label={t("最后一页")}
           onClick={() => apply({ page: lastPage ?? page })}
           disabled={lastPage === undefined || loading || page >= lastPage}
         >
@@ -1503,8 +1511,8 @@ export function TableTab(props: TableTabProps): ReactElement {
     return (
       <EmptyState
         icon={<TableIcon size={22} />}
-        title="数据表已关闭"
-        description="这个标签页没有记录数据表位置，请在数据树中双击数据表重新打开。"
+        title={t("数据表已关闭")}
+        description={t("这个标签页没有记录数据表位置，请在数据树中双击数据表重新打开。")}
       />
     )
   }
@@ -1515,7 +1523,7 @@ export function TableTab(props: TableTabProps): ReactElement {
 export function TableTabTitle(props: TableTabProps): ReactElement {
   const info = (props.useTabInfo ?? noTabInfo)()
   const params = readTableTabParams(info?.tab?.navigation?.params)
-  if (params === undefined) return <span>数据表</span>
+  if (params === undefined) return <span>{t("数据表")}</span>
   // The chip is narrow: name the table, keep the qualified name in the tip and
   // in the body header.
   const label = params.table
