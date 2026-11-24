@@ -363,8 +363,8 @@ export function ConnectionModal(props: ConnectionModalProps): ReactElement | nul
         {testResult ? (
           <Banner tone={testResult.ok ? 'success' : 'error'}>
             {testResult.ok
-              ? t("连接成功 · {p1} {p2} · {p3}{p4}", { p1: testResult.server?.product ?? '', p2: testResult.server?.version ?? '', p3: formatMs(testResult.latencyMs), p4: testResult.note === undefined ? '' : ` · ${testResult.note}` })
-              : t("连接失败：{error}", { error: testResult.message ?? t("未知错误") })}
+              ? t("连接成功 · {p1} {p2} · {p3}{p4}", { p1: testResult.server?.product ?? '', p2: testResult.server?.version ?? '', p3: formatMs(testResult.latencyMs), p4: testResult.note === undefined ? '' : ` · ${translateMessage(testResult.note)}` })
+              : t("连接失败：{error}", { error: testResult.message === undefined ? t("未知错误") : translateMessage(testResult.message) })}
           </Banner>
         ) : null}
         {error ? (

@@ -1,4 +1,4 @@
-import { t, translateMessage } from './i18n'
+import { t, translateMessage, useLocale } from './i18n'
 /**
  * One table's data in its own right Sidebar tab, IDEA style: a WHERE box, an
  * ORDER BY box, a result grid, and a pager under it.
@@ -1505,6 +1505,7 @@ function TableGrid({ params }: { params: TableTabParams }): ReactElement {
 
 /** Render the table tab named by this tab's navigation parameters. */
 export function TableTab(props: TableTabProps): ReactElement {
+  useLocale()
   const info = (props.useTabInfo ?? noTabInfo)()
   const params = readTableTabParams(info?.tab?.navigation?.params)
   if (params === undefined) {
@@ -1521,6 +1522,7 @@ export function TableTab(props: TableTabProps): ReactElement {
 
 /** The chip text of a table tab: the table's name, or nothing to name. */
 export function TableTabTitle(props: TableTabProps): ReactElement {
+  useLocale()
   const info = (props.useTabInfo ?? noTabInfo)()
   const params = readTableTabParams(info?.tab?.navigation?.params)
   if (params === undefined) return <span>{t("数据表")}</span>

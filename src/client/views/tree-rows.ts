@@ -40,12 +40,12 @@ export interface FolderDefinition {
 }
 
 export const TREE_FOLDERS: FolderDefinition[] = [
-  { id: 'table', label: t("表") },
-  { id: 'view', label: t("视图") },
-  { id: 'routine', label: t("例程") },
-  { id: 'sequence', label: t("序列") },
-  { id: 'trigger', label: t("触发器") },
-  { id: 'other', label: t("其他") },
+  { id: 'table', get label() { return t("表") } },
+  { id: 'view', get label() { return t("视图") } },
+  { id: 'routine', get label() { return t("例程") } },
+  { id: 'sequence', get label() { return t("序列") } },
+  { id: 'trigger', get label() { return t("触发器") } },
+  { id: 'other', get label() { return t("其他") } },
 ]
 
 export function folderOf(kind: ObjectKind): FolderId {

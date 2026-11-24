@@ -81,13 +81,13 @@ export function starCandidate(insert?: string, count = 0): Completion {
 }
 
 /** Ready-to-use statement templates, only useful at the start of a statement. */
-const SNIPPETS: readonly { template: string; detail: string }[] = [
-  { template: 'SELECT * FROM ', detail: t("查询模板") },
-  { template: 'SELECT COUNT(*) FROM ', detail: t("计数模板") },
-  { template: 'INSERT INTO ', detail: t("插入模板") },
-  { template: 'UPDATE ', detail: t("更新模板") },
-  { template: 'DELETE FROM ', detail: t("删除模板") },
-  { template: 'WITH ', detail: t("CTE 模板") },
+const SNIPPETS: readonly { template: string; detailKey: string }[] = [
+  { template: 'SELECT * FROM ', detailKey: "查询模板" },
+  { template: 'SELECT COUNT(*) FROM ', detailKey: "计数模板" },
+  { template: 'INSERT INTO ', detailKey: "插入模板" },
+  { template: 'UPDATE ', detailKey: "更新模板" },
+  { template: 'DELETE FROM ', detailKey: "删除模板" },
+  { template: 'WITH ', detailKey: "CTE 模板" },
 ]
 
 /**
@@ -99,7 +99,7 @@ export function snippetCandidates(dialect: ClientConnection['dialect']): Complet
   return SNIPPETS.map((snippet) => ({
     name: snippet.template,
     kind: 'snippet' as const,
-    detail: snippet.detail,
+    detail: t(snippet.detailKey),
     insert: snippet.template,
   }))
 }

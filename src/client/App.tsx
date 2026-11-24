@@ -708,7 +708,7 @@ export function App(props: AppProps): ReactElement {
                     }
                   >
                     <strong>{notice.title}</strong>
-                    {notice.body === '' ? null : ` ${notice.body}`}
+                    {notice.body === '' ? null : `　${notice.body}`}
                   </Banner>
                 ))}
               </div>

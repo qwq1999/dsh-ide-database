@@ -48,7 +48,7 @@ describe('i18n core', () => {
     expect(normalizeLocale('fr')).toBe('zh')
     expect(normalizeLocale(null)).toBe('zh')
     setLocale('fr')
-    expect(getLocale()).toBe('zh')
+    expect(getLocale()).toBe('en')
   })
 
   it('keeps the English dictionary clean and complete', async () => {
@@ -104,5 +104,42 @@ describe('i18n core', () => {
     expect(translateMessage('Java 数据库桥已退出（code=1, signal=null）')).toBe(
       'Java database bridge exited (code=1, signal=null)',
     )
+  })
+
+  it('prefers the most literal message pattern when placeholders overlap', () => {
+    setLocale('en')
+    expect(translateMessage('Z1Z · 完整值')).toBe('Z1Z · full value')
+    expect(translateMessage('键名（Z1Z 个）')).toBe('Key names (Z1Z)')
+  })
+
+  it('keeps every literal source translation key in the merged English dictionary', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const { en } = await import('../../lib/shared/locales/en.js')
+    const files = []
+    const visit = (dir) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) visit(path)
+        else if (/\.(ts|tsx)$/.test(entry.name)) files.push(path)
+      }
+    }
+    for (const root of ['src/client', 'src/shared']) visit(root)
+    const keys = new Set()
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8')
+      for (const match of source.matchAll(/\bt\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+        const raw = match[2]
+        let key = raw
+        try {
+          key = JSON.parse('"' + raw + '"')
+        } catch {
+          key = raw.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\r/g, '\r').replace(/\\(["'\\])/g, '$1')
+        }
+        keys.add(key)
+      }
+    }
+    expect(keys.size).toBeGreaterThan(300)
+    for (const key of keys) expect(en[key], key).toBeTruthy()
   })
 })

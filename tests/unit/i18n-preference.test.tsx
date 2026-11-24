@@ -3,11 +3,16 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 
-import { bindDshLocale, changeLocale, useLocale } from '../../src/client/i18n'
+import { bindDshLocale, changeLocale, t, useLocale } from '../../src/client/i18n'
 import { DEFAULT_LOCALE, setLocale } from '../../src/shared/i18n'
 
 function LocaleLabel(): JSX.Element {
   return createElement('span', null, useLocale())
+}
+
+function LocaleText(): JSX.Element {
+  useLocale()
+  return createElement('span', null, t('数据库'))
 }
 
 afterEach(() => {
@@ -64,5 +69,13 @@ describe('locale preference', () => {
     changeLocale(DEFAULT_LOCALE)
     await waitFor(() => expect(screen.getByText('zh')).toBeTruthy())
     expect(window.localStorage.getItem('dsh-ide-database:locale')).toBe('zh')
+  })
+
+  it('re-renders translated text in place when the locale changes', async () => {
+    changeLocale(DEFAULT_LOCALE)
+    render(createElement(LocaleText))
+    expect(screen.getByText('数据库')).toBeTruthy()
+    changeLocale('en')
+    await waitFor(() => expect(screen.getByText('Database')).toBeTruthy())
   })
 })

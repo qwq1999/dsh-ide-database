@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { bindDshLocale, t, useLocale, type DshLocaleService } from './i18n'
 import { App, type AppProps } from './App'
 import { ConsoleTab, ConsoleTabTitle, type ConsoleTabProps } from './ConsoleTab'
@@ -64,21 +64,17 @@ interface ClientContext {
   inject(names: string[], callback: (host: ClientContext) => void | (() => void), label?: string): Disposer
 }
 
-function LocaleKey({ children }: { children: ReactElement }): ReactElement {
-  const locale = useLocale()
-  return <Fragment key={locale}>{children}</Fragment>
-}
-
 function GuideIcon(props: GuideIconProps): ReactElement {
   return <DatabaseIcon size={props.size ?? 18} />
 }
 
 function DatabaseTabBody(props: Record<string, unknown>): ReactElement {
-  return <LocaleKey><App {...(props as unknown as AppProps)} /></LocaleKey>
+  return <App {...(props as unknown as AppProps)} />
 }
 
 /** The database chip in the tab strip: the same database glyph the guide uses. */
 function DatabaseTabChip(): ReactElement {
+  useLocale()
   return (
     <>
       <DatabaseIcon size={13} />
@@ -88,20 +84,20 @@ function DatabaseTabChip(): ReactElement {
 }
 
 function TableTabBody(props: Record<string, unknown>): ReactElement {
-  return <LocaleKey><TableTab {...(props as unknown as TableTabProps)} /></LocaleKey>
+  return <TableTab {...(props as unknown as TableTabProps)} />
 }
 
 function TableTabChip(props: Record<string, unknown>): ReactElement {
-  return <LocaleKey><TableTabTitle {...(props as unknown as TableTabProps)} /></LocaleKey>
+  return <TableTabTitle {...(props as unknown as TableTabProps)} />
 }
 
 function ConsoleTabBody(props: Record<string, unknown>): ReactElement {
-  return <LocaleKey><ConsoleTab {...(props as unknown as ConsoleTabProps)} /></LocaleKey>
+  return <ConsoleTab {...(props as unknown as ConsoleTabProps)} />
 }
 
 /** Console chips show the terminal glyph through the console's own title. */
 function ConsoleTabChip(): ReactElement {
-  return <LocaleKey><ConsoleTabTitle /></LocaleKey>
+  return <ConsoleTabTitle />
 }
 
 export const name = PLUGIN_ID

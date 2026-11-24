@@ -56,11 +56,11 @@ export const enShell: Record<string, string> = {
   '对象': 'Object',
   '刚刚': 'Just now',
   ' 条': ' items',
-  '{n} 分钟前': '{n} minutes ago',
+  '{n} 分钟前': '{n} minute ago',
   '{minutes} 分钟前': '{minutes} minutes ago',
-  '{n} 小时前': '{n} hours ago',
+  '{n} 小时前': '{n} hour ago',
   '{hours} 小时前': '{hours} hours ago',
-  '{n} 天前': '{n} days ago',
+  '{n} 天前': '{n} day ago',
   '{days} 天前': '{days} days ago',
 
   // Common buttons and confirmations (App.tsx, ui.tsx)

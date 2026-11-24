@@ -1,4 +1,4 @@
-import { t, translateMessage } from './i18n'
+import { t, translateMessage, useLocale } from './i18n'
 /**
  * Query console in its own right Sidebar tab, opened from the toolbar button.
  *
@@ -2822,7 +2822,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
                 </span>
                 {rowFilter.trim() !== '' ? (
                   <span className="dshdb-qmeta">
-                    {formatCount(filteredRows.length)} / {formatCount(visibleRows.length)}  {t("行")}
+                    {formatCount(filteredRows.length)} / {formatCount(visibleRows.length)} {t("行")}
                   </span>
                 ) : null}
                 <PagerButton
@@ -2934,6 +2934,7 @@ function ConsoleBody({ initialConnectionId, initialSchema, initialSql }: { initi
 
 /** Render the console tab named by this tab's navigation parameters. */
 export function ConsoleTab(props: ConsoleTabProps): ReactElement {
+  useLocale()
   const info = (props.useTabInfo ?? noTabInfo)()
   const params = readConsoleTabParams(info?.tab?.navigation?.params) ?? {}
   return <ConsoleBody initialConnectionId={params.connectionId} initialSchema={params.schema} initialSql={params.sql} />
@@ -2941,6 +2942,7 @@ export function ConsoleTab(props: ConsoleTabProps): ReactElement {
 
 /** The chip text of a console tab. */
 export function ConsoleTabTitle(): ReactElement {
+  useLocale()
   return (
     <span className="dshdb-tabtitle" title={t("查询控制台")}>
       <TerminalIcon size={12} />

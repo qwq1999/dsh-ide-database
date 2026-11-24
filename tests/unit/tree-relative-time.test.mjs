@@ -46,8 +46,10 @@ describe('relativeTime', () => {
   it('uses translated relative time when the locale is English', () => {
     setLocale('en')
     expect(relativeTime(at(10))).toBe('Just now')
-    expect(relativeTime(at(90))).toBe('1 minutes ago')
+    expect(relativeTime(at(90))).toBe('1 minute ago')
+    expect(relativeTime(at(3600))).toBe('1 hour ago')
     expect(relativeTime(at(3 * 3600))).toBe('3 hours ago')
+    expect(relativeTime(at(86400))).toBe('1 day ago')
     expect(relativeTime(at(3 * 86400))).toBe('3 days ago')
     expect(historyAgo(Date.parse('2026-03-01T12:00:00.000Z') - 3 * 86400 * 1000, Date.parse('2026-03-01T12:00:00.000Z'))).toBe('3 days ago')
   })

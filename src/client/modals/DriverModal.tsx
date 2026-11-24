@@ -1,5 +1,5 @@
-import { t, translateMessage } from '../i18n'
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { t, translateMessage, useLocale } from '../i18n'
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { SQL_DIALECT_LABEL } from '../../shared/presets'
 import { sqlDialectOf } from '../../shared/dialect'
 import type { DriverStatus, JarRef, SqlDialect } from '../../shared/types'
@@ -16,10 +16,12 @@ export interface DriverModalProps {
   notify: (text: string, tone?: 'info' | 'success' | 'error') => void
 }
 
-const DIALECT_OPTIONS = (Object.keys(SQL_DIALECT_LABEL) as SqlDialect[]).map((dialect) => ({
-  value: dialect,
-  label: SQL_DIALECT_LABEL[dialect],
-}))
+function dialectOptions(): { value: SqlDialect; label: string }[] {
+  return (Object.keys(SQL_DIALECT_LABEL) as SqlDialect[]).map((dialect) => ({
+    value: dialect,
+    label: SQL_DIALECT_LABEL[dialect],
+  }))
+}
 
 function parseJars(text: string): JarRef[] {
   return text
@@ -44,6 +46,8 @@ function errorText(error: unknown): string {
 }
 
 export function DriverModal(props: DriverModalProps): ReactElement | null {
+  const locale = useLocale()
+  const dialectOptionsList = useMemo(() => dialectOptions(), [locale])
   const [name, setName] = useState('')
   const [dialect, setDialect] = useState<SqlDialect>('generic')
   const [driverClass, setDriverClass] = useState('')
@@ -150,7 +154,7 @@ export function DriverModal(props: DriverModalProps): ReactElement | null {
           </Field>
           <Field label={t("方言")} required>
             <Select
-              options={DIALECT_OPTIONS}
+              options={dialectOptionsList}
               value={dialect}
               onValueChange={(value) => { setDialect(value as SqlDialect); setError('') }}
             />

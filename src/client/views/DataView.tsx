@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { t, translateMessage } from '../i18n'
 import { moveId } from '../dragorder'
 import {
   useCallback,
@@ -1148,7 +1148,7 @@ export function DataView(props: DataViewProps): ReactElement {
               <div className="dshdb-muted" style={{ marginTop: 4 }}>
                 {detail.ddlSource === 'generated' ? t("根据列结构生成的 DDL") : t("来自服务器的定义")}
                 {detail.ddlWarnings !== undefined && detail.ddlWarnings.length > 0
-                  ? `；${detail.ddlWarnings.join('；')}`
+                  ? detail.ddlWarnings.map((warning) => translateMessage(warning)).join(t('；'))
                   : ''}
               </div>
             </div>

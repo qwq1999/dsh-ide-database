@@ -33,10 +33,13 @@ const definitions = new Map<Locale, LocaleDefinition>([
   [DEFAULT_LOCALE, { label: '中文', dictionary: {} }],
 ])
 
+const messagePatternCache = new Map<Locale, MessagePattern[]>()
+
 /** Register (or replace) a locale. Safe to call repeatedly. */
 export function registerLocale(locale: Locale, definition: LocaleDefinition): void {
   if (locale.trim() === '') return
   definitions.set(locale, definition)
+  messagePatternCache.clear()
 }
 
 /** Alias kept for code that only has a dictionary to register. */
@@ -87,7 +90,7 @@ export function getLocaleSnapshot(): Locale {
 }
 
 export function setLocale(next: unknown): void {
-  const normalized = normalizeLocale(next)
+  const normalized = resolveLocale(next)
   if (normalized === currentLocale) return
   currentLocale = normalized
   for (const listener of [...listeners]) listener()
@@ -133,7 +136,9 @@ interface MessagePattern {
   params: string[]
 }
 
-const messagePatternCache = new Map<Locale, MessagePattern[]>()
+function literalSpecificity(key: string): number {
+  return key.replace(/\{p\d+\}/g, '').length
+}
 
 function messagePatterns(locale: Locale): MessagePattern[] {
   const cached = messagePatternCache.get(locale)
@@ -142,7 +147,8 @@ function messagePatterns(locale: Locale): MessagePattern[] {
   const dictionary = locale === FALLBACK_LOCALE ? own : { ...(definitions.get(FALLBACK_LOCALE)?.dictionary ?? {}), ...own }
   const compiled = Object.keys(dictionary)
     .filter((key) => /\{p\d+\}/.test(key))
-    .sort((a, b) => b.length - a.length)
+    .filter((key) => dictionary[key] !== key)
+    .sort((a, b) => literalSpecificity(b) - literalSpecificity(a) || b.length - a.length)
     .map((key) => {
       const params: string[] = []
       let source = '^'
@@ -175,7 +181,7 @@ export function translateMessage(message: string, locale: Locale = currentLocale
       values[name] = match[index + 1]
     })
     const result = translate(key, values, locale)
-    if (result !== key) return result
+    if (result !== key && result !== message) return result
   }
   return message
 }

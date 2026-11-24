@@ -12,7 +12,7 @@ import {
   type ShortcutScope,
 } from '../../shared/keymap'
 import { formatBytes } from '../format'
-import { t } from '../i18n'
+import { localizedRecord, t } from '../i18n'
 import { IS_MAC } from '../keymap'
 import { ArrowDownIcon, ArrowUpIcon, DatabaseIcon, DownloadIcon, EditIcon, PlusIcon, RefreshIcon, TrashIcon } from '../icons'
 import { CONSOLE_ACTION_LABEL, consoleActionIcon } from '../consoleactions'
@@ -116,15 +116,15 @@ export interface SettingsViewProps {
   onDeleteCustomDriver: (driver: DriverStatus) => void
 }
 
-const JAVA_SOURCE_LABEL: Record<string, string> = {
-  setting: t("设置指定"),
-  bundled: t("随包内置"),
-  downloaded: t("已下载"),
+const JAVA_SOURCE_LABEL: Record<string, string> = localizedRecord({
+  setting: "设置指定",
+  bundled: "随包内置",
+  downloaded: "已下载",
   JAVA_HOME: 'JAVA_HOME',
   PATH: 'PATH',
-  jdks: t("JDK 目录"),
-  missing: t("未找到"),
-}
+  jdks: "JDK 目录",
+  missing: "未找到",
+})
 
 function JavaBadge({ env }: { env: EnvStatus }): ReactElement {
   const java = env.java
