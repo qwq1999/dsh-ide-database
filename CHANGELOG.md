@@ -4,8 +4,9 @@
 
 由 `npm run changelog` 根据 `git log` 生成，不要手工编辑。
 
-## 新功能（285）
+## 新功能（286）
 
+- `6a9ddad` feat(i18n): 源码级国际化并支持多语言注册
 - `74ed484` feat(ui): 将 schema 选择持久化到配置文件以免重启丢失
 - `426b748` feat(client): 数据源树上方显示可关闭的更新提示
 - `12cd162` feat(client): 表注释在数据源树中默认显示
@@ -292,8 +293,11 @@
 - `334013a` feat(console): 支持把编辑器 SQL 保存为脚本文件
 - `57d5388` feat(console): 支持导入 .sql 文件到编辑器
 
-## 修复（367）
+## 修复（370）
 
+- `f9350eb` fix(i18n): 修复语言切换重挂载及文案翻译问题
+- `e41d48e` fix(i18n): 清理服务端错误提示等残留中文
+- `d9747c0` fix(i18n): 补齐逐文件排查残留的中文文案
 - `4c36ad2` fix(ui): 按评审修复 schema 选择持久化缺陷
 - `5d83635` fix: 系统性审计修复插件会话、只读、精度与 UI 缺陷
 - `65a7a69` fix(parser): 根除 PRAGMA 头注释链的二次方回溯
@@ -697,8 +701,9 @@
 - `b2ec0e1` perf(structure): 新增免拷贝访问器并去掉分页冗余写入
 - `9770cba` perf(redis): SCAN 键元信息改为流水线批量读取
 
-## 重构（19）
+## 重构（20）
 
+- `318914a` refactor(i18n): 跟随 DSH 语言设置与英文回退
 - `29d6cf6` refactor(client): 表结构标题行去掉竖线
 - `1e3fc5e` refactor(client): 重构表结构面板标题行
 - `73a06d8` refactor(ddl): 去掉注释补充的提示语
@@ -802,8 +807,9 @@
 - `5f4e78c` docs: 补上树筛选命中数的说明
 - `44061d4` docs: 去掉键表格说明里重复的排序描述
 
-## 杂项（25）
+## 杂项（26）
 
+- `5ba8d66` chore(release): 发布 0.4.4
 - `313384c` chore: gitignore 忽略 .agents 目录
 - `c708a44` chore: 忽略 .docs 文件夹
 - `dec6185` chore(release): 发布 0.4.3
